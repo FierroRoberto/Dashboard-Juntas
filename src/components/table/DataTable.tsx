@@ -14,7 +14,7 @@
  */
 import { memo, useCallback, useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { standardize } from '@/lib/excel/palette';
+import { TONES, standardize } from '@/lib/excel/palette';
 import type { TCell, TableView } from '@/lib/excel/view';
 import styles from './DataTable.module.css';
 
@@ -33,7 +33,11 @@ function cellProps(c: TCell, layout: TableLayout): { style: CSSProperties; heade
   if (s.bold) css.fontWeight = 700;
   if (s.italic) css.fontStyle = 'italic';
   if (s.underline) css.textDecoration = 'underline';
-  return { style: css, header: std.family === 'header' };
+  const o = c.override;
+  if (o?.fill) css.background = o.fill;
+  if (o?.color) css.color = o.color;
+  if (o?.hAlign) css.textAlign = o.hAlign;
+  return { style: css, header: std.family === 'header' || o?.fill === TONES.header.fill };
 }
 
 interface Tip {

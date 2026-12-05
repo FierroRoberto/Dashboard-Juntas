@@ -36,4 +36,4 @@
 | 27 | **Estilo único de tablas** (`lib/excel/palette.ts`) | Cada color del Excel se clasifica por familia y se sustituye por un tono fijo; encabezados en azul marino unificado (`#1F4E78`), elegido por el usuario. Misma letra y tamaño (12.5 px) y cuadrícula uniforme en todas las tablas. Sustituye la decisión de mostrar los colores exactamente como vienen. |
 | 28 | Logo con **anillo rojo con degradado que gira** (6 s por vuelta) y brillo rojo debajo | Igual que en el repositorio GAFI-Analisis. Sin giro si el sistema pide reducir animaciones. |
 | 29 | "Por Roberto Fierro A." al centro del pie de la pantalla de carga | Mismo color, letra y tamaño que los otros dos textos del pie. |
-
+| 30 | Reglas propias de **Ventas consolidado** (`lib/excel/rules.ts`) | Pedido del usuario, solo para esa sección: columnas Cedis y Región en gris (Cedis con letra negra), toda celda con la palabra «Total» en azul marino con letra blanca (solo esa celda, con prioridad sobre el gris) y cifras en moneda centradas. Las celdas de datos que el Excel pinta de azul también pasan a gris. |

@@ -16,6 +16,8 @@ export interface TCell {
   numeric: boolean;
   /** Referencia A1 de origen (hoja!celda), útil para depurar. */
   ref: string;
+  /** Ajuste de presentación de una sección (ver lib/excel/rules); se aplica sobre la paleta única. */
+  override?: { fill?: string; color?: string; hAlign?: 'left' | 'center' | 'right' };
 }
 
 export interface TRow {

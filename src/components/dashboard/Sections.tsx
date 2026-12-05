@@ -1,10 +1,11 @@
 'use client';
-import type { MouseEvent, ReactNode } from 'react';
+import { useMemo, type MouseEvent, type ReactNode } from 'react';
 import { useBoardPhase } from '@/components/board/FitBoard';
 import { CommentTarget } from '@/components/comments/CommentTarget';
 import { useComments } from '@/components/comments/CommentsContext';
 import { DataTable } from '@/components/table/DataTable';
 import { SPEC_BY_ID } from '@/lib/excel/manifest';
+import { ventasConsolidadoRules } from '@/lib/excel/rules';
 import type { CommentsView, ImageView, SheetView, TableView, UnifiedView } from '@/lib/excel/view';
 import { useDashboard } from '@/state/store';
 import styles from './Sections.module.css';
@@ -113,9 +114,11 @@ export function SheetSection({ view, bare = false }: { view: SheetView; bare?: b
 export function UnifiedSection({ view }: { view: UnifiedView }) {
   const { state } = useDashboard();
   const names = view.sources.map((s) => state.model?.sheets[s].name ?? SPEC_BY_ID[s].displayName);
+  // Reglas de presentación propias de Ventas consolidado (Cedis y Región en gris, Total en azul marino, moneda centrada).
+  const tables = useMemo(() => (view.area === 'ventas' ? view.tables.map(ventasConsolidadoRules) : view.tables), [view]);
   return (
     <Card id={`u-${view.metric}`} eyebrow={`${AREA[view.area]} · Norte y Centro`} title={view.title} meta={names.join(' · ')} chip={<CommentsButton comments={view.comments} title={view.title} />}>
-      <Tables tables={view.tables} images={view.images} comments={view.comments} label={view.title} />
+      <Tables tables={tables} images={view.images} comments={view.comments} label={view.title} />
     </Card>
   );
 }
