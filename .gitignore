@@ -1,0 +1,30 @@
+# dependencias
+node_modules/
+
+# build de Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# pruebas
+coverage/
+test-results/
+playwright-report/
+
+# Archivos reales de la empresa: NUNCA se suben al repositorio
+tests/fixtures/*.xlsx
+tests/fixtures/*.xlsb
+*.xlsx
+*.xlsb
+
+# entorno
+.env*
+!.env.example
+
+# sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+npm-debug.log*
