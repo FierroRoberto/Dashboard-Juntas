@@ -1,0 +1,22 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { readWorkbook } from '@/lib/excel/readers';
+import type { WorkbookModel } from '@/lib/excel/model';
+
+/**
+ * Archivo real de ejemplo. NO se sube al repositorio (.gitignore):
+ * cópialo a tests/fixtures/Indicadores_Regionales.xlsx para correr estas pruebas.
+ */
+export const FIXTURE_PATH = fileURLToPath(new URL('../fixtures/Indicadores_Regionales.xlsx', import.meta.url));
+export const HAS_FIXTURE = existsSync(FIXTURE_PATH);
+
+export function fixtureBuffer(): ArrayBuffer {
+  const b = readFileSync(FIXTURE_PATH);
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+}
+
+let cached: Promise<WorkbookModel> | undefined;
+export function loadFixture(): Promise<WorkbookModel> {
+  cached ??= readWorkbook(fixtureBuffer(), 'xlsx');
+  return cached;
+}

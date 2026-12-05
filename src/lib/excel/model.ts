@@ -31,6 +31,15 @@ export interface CellStyle {
   hAlign?: HAlign;
   vAlign?: VAlign;
   wrap?: boolean;
+  /** Bordes como declaración CSS, p. ej. "1px solid #000000". */
+  border?: CellBorders;
+}
+
+export interface CellBorders {
+  top?: string;
+  right?: string;
+  bottom?: string;
+  left?: string;
 }
 
 /** n = número, s = texto, b = booleano, d = fecha (serial de Excel), e = error. */
