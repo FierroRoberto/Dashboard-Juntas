@@ -70,11 +70,18 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const ticket = useRef(0);
 
-  // Libera las URLs anteriores cada vez que cambian (nuevo archivo, reinicio o desmontaje).
+  // Libera las URLs anteriores solo cuando cambian (nuevo archivo o reinicio). No se usa la limpieza
+  // del efecto porque StrictMode la ejecuta en desarrollo y revocaría las URLs vigentes.
+  const shownUrls = useRef<Record<string, string>>({});
   useEffect(() => {
-    const urls = state.imageUrls;
-    return () => revokeImageUrls(urls);
+    if (shownUrls.current !== state.imageUrls) revokeImageUrls(shownUrls.current);
+    shownUrls.current = state.imageUrls;
   }, [state.imageUrls]);
+  useEffect(() => {
+    const onUnload = () => revokeImageUrls(shownUrls.current);
+    window.addEventListener('pagehide', onUnload);
+    return () => window.removeEventListener('pagehide', onUnload);
+  }, []);
 
   const loadFile = useCallback(async (file: File) => {
     const mine = ++ticket.current;

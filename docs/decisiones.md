@@ -1,0 +1,26 @@
+# Decisiones técnicas
+
+| # | Decisión | Por qué |
+|---|---|---|
+| 1 | Next.js (App Router) con `output: 'export'` | Pedido explícito de Next.js; la exportación estática garantiza que no exista backend que pueda recibir el archivo y permite publicar en GitHub Pages, Vercel o Netlify. |
+| 2 | Procesamiento en un **Web Worker** | Leer y validar el libro no congela la interfaz; el Worker se crea por archivo y se termina al acabar. |
+| 3 | **ExcelJS** para `.xlsx` | Probado con el archivo real (0.4 s): da valores, estilos, bordes, combinadas, notas, ocultos y formato condicional. |
+| 4 | **SheetJS** (0.20.3, CDN oficial) para `.xlsb` | Única librería madura de navegador para el binario. La 0.18.5 de npm tiene vulnerabilidades conocidas. |
+| 5 | Imágenes leídas directamente del ZIP | ExcelJS no expone el vínculo de las imágenes (necesario para descartar botones de navegación) y SheetJS Community no lee imágenes. Los dibujos son XML tanto en `.xlsx` como en `.xlsb`, así que un solo código sirve para ambos. Para `.xlsb` se lee `workbook.bin` (registros BIFF12 `BrtBundleSh`) para ubicar cada hoja. |
+| 6 | Texto formateado con **SSF** (motor de SheetJS) y meses en español | Mismo resultado que Excel en México ("$1,663,341.00", "16.1 %", "nov-26"). |
+| 7 | **Manifiesto** de 17 hojas sin rangos fijos | Cada hoja se reconoce por nombre normalizado y por los encabezados de su tabla; si el mes siguiente se mueve una fila, sigue funcionando. |
+| 8 | La **primera hoja** es siempre el Tablero General | Decisión de Roberto (5-dic-2026): el nombre puede variar ("tablero_general", "Tablero General"…). |
+| 9 | Detección de **bloques** por regiones conectadas | Separa tablas principales y de comentarios aunque compartan filas (Efectividad Norte, DN Centro, Familias Centro). |
+| 10 | Tabla de comentarios **opcional** y sin aviso | Decisión de Roberto: si falta o le falta una columna, la hoja no tiene panel; no se bloquea ni se avisa (solo consola). |
+| 11 | Filas/columnas **ocultas** no se muestran en tablas principales | Decisión de Roberto (columna D auxiliar de Cartera). La tabla de comentarios conserva sus 4 columnas aunque una esté oculta: en Cartera la columna oculta D contiene "Tiempo Estimado". |
+| 12 | Unificación **vertical** con columnas alineadas por encabezado | Norte primero y Centro después, orden original, sin columna "Zona". Equivalencias declaradas cuando los nombres difieren (DN: "% Cub Cuota" = "Venta"); el encabezado muestra ambas etiquetas. Si no se encuentran los encabezados, se muestran las dos tablas por separado en lugar de mezclar a ciegas. |
+| 13 | Unificación **horizontal** para Estabilidad | Es una tabla traspuesta (CEDIS en columnas): los CEDIS de Centro se agregan a la derecha, alineados por indicador. |
+| 14 | TD: imágenes **sin repetir** en la vista unificada | Las capturas de TD Norte y TD Centro son idénticas (mismo hash). |
+| 15 | **Evaluador propio de formato condicional** | Ninguna librería de navegador lo evalúa. Se soporta lo que usa el archivo: `cellIs` y `expression` con referencias relativas, aritmética y AND/OR/NOT/ABS. Lo que no se puede evaluar simplemente no aplica. |
+| 16 | Protección de **contraste** | La tabla dinámica guarda texto negro sobre relleno negro (Excel lo corrige con su PivotStyle). Si el contraste es menor a 1.8:1, se usa blanco o negro. |
+| 17 | Panel de comentarios **superpuesto** a la derecha | No mueve las tablas (si las empujara, el cursor quedaría sobre otra cosa y el panel parpadearía). Abre a los 120 ms, se cierra 200 ms después de salir de la tabla **y** del panel (así se puede leer y desplazar una tabla larga), Esc lo cierra, y también abre con el foco del teclado. |
+| 18 | Zoom con **Ctrl/⌘ + rueda** y CSS `zoom` | La rueda sola debe seguir desplazando la página ("scroll vertical natural"). `zoom` reacomoda el contenido, el texto queda nítido y el scroll es correcto; la barra lateral queda fuera del lienzo. Los atajos de teclado no se animan. |
+| 19 | Estado con **Context + useReducer** | Suficiente para `idle → loading → ready | error`; sin dependencias extra. |
+| 20 | Fuentes **autoalojadas** (Fontsource: Manrope y JetBrains Mono) | No hay peticiones a terceros al usar la app. |
+| 21 | Estilo del **Analizador GAFI** | Rojo `#D32F2F`, fondo cálido `#F4F3F0`, tarjetas blancas; textos secundarios ajustados para contraste AA. |
+| 22 | El Excel real **no se sube** al repositorio | `.gitignore` excluye `*.xlsx`/`*.xlsb`; las pruebas con el archivo real se omiten si no está. |

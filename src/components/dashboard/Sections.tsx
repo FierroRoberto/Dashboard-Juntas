@@ -52,7 +52,7 @@ function Card({ eyebrow, title, meta, chip, id, bare, children }: { eyebrow: str
     <section className={`card ${styles.card}`} aria-labelledby={`${id}-title`}>
       <header className={styles.cardHeader}>
         <div>
-          <p className="eyebrow">{eyebrow}</p>
+          <p className="sr-only">{eyebrow}</p>
           <h2 className={styles.cardTitle} id={`${id}-title`}>
             {title}
           </h2>

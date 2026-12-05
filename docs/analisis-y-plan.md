@@ -215,3 +215,13 @@ Triángulo rojo en la esquina, como en Excel, y un globo con la nota al pasar el
 - Con `.xlsb` no hay semáforo del Tablero ni formato condicional, y los rellenos son parciales. No he podido probarlo porque no tengo un `.xlsb` real de este reporte.
 - No se recalculan fórmulas: se muestra el último valor que guardó Excel.
 - Los filtros y el segmentador de la tabla dinámica se muestran, pero no son interactivos.
+
+---
+
+## Decisiones finales (5-dic-2026, durante la implementación)
+
+- **Columnas/filas ocultas** en Excel no se muestran en las tablas principales (decisión de Roberto). Además de la columna D de Cartera Centro, también está oculta la D de **Cartera Norte** ("Total > 15 días"), así que las dos Cartera quedan con 3 columnas iguales.
+- En ambas Cartera la columna oculta D contiene "**Tiempo Estimado**" de la tabla de comentarios: la tabla de comentarios conserva siempre sus 4 columnas, aunque alguna esté oculta.
+- La **primera hoja** del libro es siempre el Tablero General, se llame como se llame.
+- Sin tabla de comentarios: sin aviso, sin bloqueo y sin panel.
+- La tabla dinámica del Tablero guarda texto negro sobre relleno negro en la fila de CEDIS (Excel lo corrige con su PivotStyle): la app aplica una protección de contraste.

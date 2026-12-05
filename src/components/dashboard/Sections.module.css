@@ -4,6 +4,7 @@
 
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
 }
 
@@ -21,7 +22,7 @@
 }
 
 .cardTitle {
-  margin: 6px 0 0;
+  margin: 0;
   font-size: 20px;
   font-weight: 780;
   letter-spacing: -0.015em;
@@ -54,6 +55,7 @@
 
 .body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   justify-items: start;
 }
