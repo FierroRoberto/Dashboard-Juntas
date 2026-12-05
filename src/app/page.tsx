@@ -43,7 +43,8 @@ export default function UploadPage() {
           </svg>
           Procesamiento local · tus archivos no salen del navegador
         </span>
-        <span>GAFI Ferrelectrico · Simplificamos el mundo ferretero</span>
+        <span className={styles.author}>Por Roberto Fierro A.</span>
+        <span className={styles.company}>GAFI Ferrelectrico · Simplificamos el mundo ferretero</span>
       </footer>
     </div>
   );

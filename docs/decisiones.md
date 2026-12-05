@@ -34,5 +34,6 @@
 | 25 | Zoom con la **rueda sola** sobre el tablero (100–400 %) y arrastre para mover | Como no hay scroll, la rueda queda libre para el zoom. La barra lateral y el panel no reaccionan a la rueda. |
 | 26 | Comentarios con **clic**, en **panel flotante** junto al clic (no modal) | Pedido del usuario: el cursor ya no los abre. Flotante y no modal para ver la tabla y sus comentarios a la vez sin oscurecer el tablero. Es 25 % más ancho y 25 % más bajo que el panel anterior, con letra dos pasos menor (10.5 px), para que quepa con poco o nada de scroll. Un arrastre con zoom no cuenta como clic. |
 | 27 | **Estilo único de tablas** (`lib/excel/palette.ts`) | Cada color del Excel se clasifica por familia y se sustituye por un tono fijo; encabezados en azul marino unificado (`#1F4E78`), elegido por el usuario. Misma letra y tamaño (12.5 px) y cuadrícula uniforme en todas las tablas. Sustituye la decisión de mostrar los colores exactamente como vienen. |
-| 28 | Logo con **anillo rojo que pulsa** | Como en GAFI Dashboard; más una onda al cargar. Sin movimiento si el sistema pide reducir animaciones. |
+| 28 | Logo con **anillo rojo con degradado que gira** (6 s por vuelta) y brillo rojo debajo | Igual que en el repositorio GAFI-Analisis. Sin giro si el sistema pide reducir animaciones. |
+| 29 | "Por Roberto Fierro A." al centro del pie de la pantalla de carga | Mismo color, letra y tamaño que los otros dos textos del pie. |
 
