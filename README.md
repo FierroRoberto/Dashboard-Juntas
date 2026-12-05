@@ -1,4 +1,6 @@
-# Indicadores Regionales · GAFI Ferrelectrico
+# Dashboard Juntas · Indicadores Regionales GAFI Ferrelectrico
+
+Publicado en **https://fierroroberto.github.io/Dashboard-Juntas/**
 
 Aplicación web que convierte el Excel mensual de **Indicadores Regionales** (Zona Norte y Zona Centro) en tableros de solo lectura.
 
@@ -27,8 +29,8 @@ Aplicación web que convierte el Excel mensual de **Indicadores Regionales** (Zo
 ## Instalación
 
 ```bash
-git clone https://github.com/<tu-usuario>/gafi-indicadores-regionales.git
-cd gafi-indicadores-regionales
+git clone https://github.com/FierroRoberto/Dashboard-Juntas.git
+cd Dashboard-Juntas
 npm install
 ```
 
@@ -65,7 +67,7 @@ La app es 100 % estática: cualquier hosting de archivos sirve.
 **GitHub Pages (incluido):**
 1. Sube el repositorio a GitHub (rama `main`).
 2. En *Settings → Pages*, elige **Source: GitHub Actions**.
-3. Cada `push` a `main` ejecuta `.github/workflows/deploy.yml`: verifica, compila con `NEXT_PUBLIC_BASE_PATH=/<nombre-del-repo>` y publica. La app queda en `https://<tu-usuario>.github.io/<nombre-del-repo>/`.
+3. Cada `push` a `main` ejecuta `.github/workflows/deploy.yml`: verifica, compila con `NEXT_PUBLIC_BASE_PATH=/<nombre-del-repo>` y publica. La app queda en `https://fierroroberto.github.io/Dashboard-Juntas/`.
 
 **Vercel o Netlify:** importa el repositorio; comando de build `npm run build`, carpeta de salida `out`. No hace falta `NEXT_PUBLIC_BASE_PATH` si se publica en la raíz del dominio.
 
