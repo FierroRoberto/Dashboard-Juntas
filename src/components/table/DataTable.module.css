@@ -58,6 +58,17 @@
   border-right: 0;
 }
 
+/* Fila bajo el cursor: velo rojo muy tenue para seguir la lectura (no altera los colores del semáforo). */
+.table td {
+  transition: box-shadow 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .table tr:hover td:not([data-h]) {
+    box-shadow: inset 0 0 0 9999px rgba(225, 14, 26, 0.055);
+  }
+}
+
 .table td[data-h] {
   font-weight: 650;
   border-color: var(--t-head-line);

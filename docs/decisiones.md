@@ -37,3 +37,6 @@
 | 28 | Logo con **anillo rojo con degradado que gira** (6 s por vuelta) y brillo rojo debajo | Igual que en el repositorio GAFI-Analisis. Sin giro si el sistema pide reducir animaciones. |
 | 29 | "Por Roberto Fierro A." al centro del pie de la pantalla de carga | Mismo color, letra y tamaño que los otros dos textos del pie. |
 | 30 | Reglas propias de **Ventas consolidado** (`lib/excel/rules.ts`) | Pedido del usuario, solo para esa sección: columnas Cedis y Región en gris (Cedis con letra negra), toda celda con la palabra «Total» en azul marino con letra blanca (solo esa celda, con prioridad sobre el gris) y cifras en moneda centradas. Las celdas de datos que el Excel pinta de azul también pasan a gris. |
+| 31 | Borde de tabla al pasar el mouse: **3 px reales en rojo intenso** (`#E10E1A`) con destello que recorre el contorno | Antes eran 2 px de un rojo claro al 22 %, que con el tablero escalado (≈ 0.6) se veían de ≈ 1.2 px. El grosor se divide entre la escala actual (`--s`) para medir siempre 3 px en pantalla. |
+| 32 | Acabados: resortes (`linear()`) en barra lateral, botones, panel y zoom; brillo que cruza los botones; velo tenue en la fila bajo el cursor; borde animado al arrastrar un archivo | Todo en `transform`/`opacity`; sin movimiento si el sistema pide reducir animaciones. |
+

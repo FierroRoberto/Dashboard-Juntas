@@ -1,9 +1,15 @@
-/* ---- tabla con comentarios: indicio de que un clic revela algo ---- */
+/* ---- tabla con comentarios: borde rojo intenso con destello al pasar el mouse ---- */
+/*
+ * El tablero se dibuja escalado para caber sin scroll; dividir entre --s (escala actual) hace que el
+ * borde mida siempre 3 px reales en pantalla (antes 2 px a escala, ≈ 1.2 px visibles).
+ */
 
 .target {
+  --ring: calc(3px / var(--s, 1));
+  position: relative;
   border-radius: var(--radius-xs);
   outline: none;
-  transition: box-shadow 150ms ease;
+  transition: box-shadow 220ms var(--ease-out), transform 520ms var(--spring-live);
 }
 
 .target[data-grow] {
@@ -17,18 +23,58 @@
   cursor: pointer;
 }
 
-.target:focus-visible {
-  box-shadow: 0 0 0 2px var(--red);
+/* Anillo: rojo intenso continuo con un destello más claro que recorre el contorno. */
+.target[data-has-comments]::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--ring));
+  padding: var(--ring);
+  border-radius: calc(var(--radius-xs) + var(--ring));
+  background: conic-gradient(
+    from var(--sweep),
+    var(--red-vivid) 0deg,
+    var(--red-vivid) 250deg,
+    var(--red-glint) 290deg,
+    #fff4f4 305deg,
+    var(--red-glint) 320deg,
+    var(--red-vivid) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transform: scale(0.995);
+  transition: opacity 160ms ease, transform 420ms var(--spring-live);
+  pointer-events: none;
+  z-index: 2;
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .target[data-has-comments]:hover::after {
+    opacity: 1;
+    transform: none;
+    animation: sweep 2.6s linear infinite;
+  }
   .target[data-has-comments]:hover {
-    box-shadow: 0 0 0 2px var(--red-ring);
+    box-shadow: 0 0 calc(22px / var(--s, 1)) calc(1px / var(--s, 1)) rgba(225, 14, 26, 0.26);
   }
 }
 
+.target[data-has-comments]:focus-visible::after,
+.target[data-open]::after {
+  opacity: 1;
+  transform: none;
+  animation: sweep 2.6s linear infinite;
+}
+
 .target[data-open] {
-  box-shadow: 0 0 0 2px var(--red);
+  box-shadow: 0 0 calc(26px / var(--s, 1)) calc(2px / var(--s, 1)) rgba(225, 14, 26, 0.32);
+}
+
+/* Al hacer clic: un pequeño hundimiento y regreso con resorte. */
+.target[data-has-comments]:active {
+  transform: scale(0.994);
+  transition-duration: 90ms;
 }
 
 /* ---- panel flotante ---- */
@@ -52,7 +98,7 @@
     0 24px 56px -18px rgba(31, 26, 28, 0.32);
   outline: none;
   opacity: 0;
-  transform: scale(0.96);
+  transform: scale(0.94);
   visibility: hidden;
   pointer-events: none;
   /* salida: rápida */
@@ -64,7 +110,7 @@
   transform: none;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 160ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s;
+  transition: opacity 160ms var(--ease-out), transform 460ms var(--spring-firm), visibility 0s;
 }
 
 .panelHeader {
@@ -152,7 +198,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .panel,
-  .panel[data-open] {
+  .panel[data-open],
+  .target,
+  .target[data-has-comments]:active {
+    transform: none;
+  }
+  .target[data-has-comments]::after {
+    animation: none !important;
     transform: none;
   }
 }
@@ -160,5 +212,12 @@
 @media (max-width: 700px) {
   .panel {
     width: calc(100vw - 24px);
+  }
+}
+
+/* El nombre de la animación es local a este módulo; --sweep está registrado en globals.css. */
+@keyframes sweep {
+  to {
+    --sweep: 360deg;
   }
 }

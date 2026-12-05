@@ -1,4 +1,5 @@
 .zone {
+  position: relative;
   border: 1.5px dashed var(--line-strong);
   display: flex;
   flex-direction: column;
@@ -22,9 +23,35 @@
   }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .zone:hover {
+    border-color: rgba(225, 14, 26, 0.45);
+  }
+}
+
+/* Al arrastrar un archivo encima: borde rojo intenso con destello que recorre el contorno. */
 .zone[data-dragging] {
-  border-color: var(--red);
+  border-color: transparent;
   background: var(--red-soft);
+}
+
+.zone[data-dragging]::after {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  padding: 2.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--sweep), var(--red-vivid) 0deg, var(--red-vivid) 240deg, var(--red-glint) 285deg, #fff4f4 300deg, var(--red-glint) 315deg, var(--red-vivid) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: sweep 1.8s linear infinite;
+  pointer-events: none;
+}
+
+.zone[data-dragging] .icon {
+  transform: translateY(-4px) scale(1.06);
+  transition: transform 520ms var(--spring-live);
 }
 
 .icon,
@@ -166,10 +193,22 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zone .icon {
+  .zone .icon,
+  .zone[data-dragging] .icon {
     transition: none;
+    transform: none;
+  }
+  .zone[data-dragging]::after {
+    animation: none;
   }
   .spinner {
     animation-duration: 1.6s;
+  }
+}
+
+/* El nombre de la animación es local a este módulo; --sweep está registrado en globals.css. */
+@keyframes sweep {
+  to {
+    --sweep: 360deg;
   }
 }

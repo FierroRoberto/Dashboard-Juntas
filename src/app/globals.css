@@ -33,6 +33,13 @@
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Resortes (físicas): «firme» casi sin rebote para paneles; «vivo» con un rebote leve para indicadores y botones. */
+  --spring-firm: linear(0, 0.037, 0.125, 0.240, 0.364, 0.484, 0.595, 0.692, 0.773, 0.840, 0.892, 0.932, 0.962, 0.983, 0.998, 1.007, 1.012, 1.015, 1.015, 1.014, 1.013, 1.011, 1.009, 1.008, 1.006, 1.005, 1.003, 1.002, 1.002, 1.001, 1.001, 1.000, 1);
+  --spring-live: linear(0, 0.065, 0.218, 0.408, 0.598, 0.765, 0.898, 0.994, 1.054, 1.085, 1.095, 1.089, 1.075, 1.057, 1.039, 1.023, 1.010, 1.001, 0.995, 0.992, 0.991, 0.991, 0.993, 0.994, 0.996, 0.998, 0.999, 1.000, 1.000, 1.001, 1.001, 1.001, 1);
+
+  /* Rojo intenso para bordes de interacción (tabla bajo el cursor, abierta o enfocada). */
+  --red-vivid: #e10e1a;
+  --red-glint: #ff8f95;
 
   /* 268 px − 15 % */
   --sidebar-w: 228px;
@@ -140,6 +147,9 @@ button {
 /* ---------- Botones ---------- */
 
 .btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -151,26 +161,63 @@ button {
   font-weight: 650;
   font-size: 13.5px;
   cursor: pointer;
-  transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(31, 26, 28, 0.06);
+  /* Al soltar, regresa con resorte; al presionar, responde de inmediato (ver :active). */
+  transition:
+    transform 520ms var(--spring-live),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 200ms var(--ease-out);
+}
+
+/* Destello que cruza el botón al pasar el mouse. */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: translateX(-110%);
+  pointer-events: none;
 }
 
 .btn:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
+  transition-duration: 90ms;
+  transition-timing-function: var(--ease-out);
 }
 
 .btn-primary {
-  background: var(--red);
-  border-color: var(--red);
+  border-color: transparent;
   color: var(--white);
+  background: linear-gradient(180deg, #e53935 0%, var(--red) 55%, #c62828 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(179, 38, 30, 0.3),
+    0 6px 16px -8px rgba(211, 47, 47, 0.7);
+}
+
+.btn-primary::after {
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .btn:hover {
-    border-color: rgba(31, 26, 28, 0.28);
+    border-color: rgba(225, 14, 26, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 3px rgba(225, 14, 26, 0.1), 0 4px 12px -6px rgba(31, 26, 28, 0.2);
+  }
+  .btn:hover::after {
+    transform: translateX(110%);
+    transition: transform 700ms var(--ease-out);
   }
   .btn-primary:hover {
-    background: var(--red-strong);
-    border-color: var(--red-strong);
+    border-color: transparent;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+      0 0 0 3px rgba(225, 14, 26, 0.16),
+      0 10px 24px -8px rgba(225, 14, 26, 0.75);
   }
 }
 
@@ -278,7 +325,25 @@ button {
 .card {
   background: var(--surface);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  /* Acabado de estudio: canto superior iluminado + contorno fino + dos sombras suaves. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(31, 26, 28, 0.055),
+    0 1px 2px rgba(31, 26, 28, 0.05),
+    0 6px 16px -8px rgba(31, 26, 28, 0.14);
+}
+
+/* Ángulo animable para los bordes con destello (anillo que recorre el contorno). */
+@property --sweep {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes sweep {
+  to {
+    --sweep: 360deg;
+  }
 }
 
 /* Movimiento reducido: sin desplazamientos ni escalas; los fundidos de opacidad se conservan (ver cada componente). */
@@ -286,6 +351,9 @@ button {
   .btn:active,
   .icon-btn:active {
     transform: none;
+  }
+  .btn::after {
+    display: none;
   }
   .brand-tile::before {
     animation: none;

@@ -221,6 +221,8 @@ export function FitBoard({ items, label }: { items: BoardItem[]; label: string }
                     top: INSET * zoom,
                     transform: `scale(${layout.scale * zoom})`,
                     '--gap': `${GAP}px`,
+                    // Escala en pantalla: los bordes de interacción la usan para medir siempre lo mismo.
+                    '--s': layout.scale * zoom,
                   } as CSSProperties
                 }
                 data-scale={layout.scale.toFixed(3)}

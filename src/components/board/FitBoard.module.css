@@ -117,7 +117,7 @@
   opacity: 0;
   transform: translateY(8px) scale(0.96);
   pointer-events: none;
-  transition: opacity 160ms var(--ease-out), transform 200ms var(--ease-out);
+  transition: opacity 160ms var(--ease-out), transform 520ms var(--spring-live);
 }
 
 .zoomChip[data-visible] {
