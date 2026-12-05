@@ -1,0 +1,125 @@
+.wrap {
+  min-width: 0;
+}
+
+.caption {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--white);
+  border: 1px solid var(--line-strong);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+
+.scroll {
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--white);
+}
+
+.wrap[data-fit] .scroll {
+  overflow-x: visible;
+}
+
+.table {
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  color: #111;
+}
+
+.wrap[data-fit] .table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 12.5px;
+}
+
+.table td {
+  /* líneas de cuadrícula tenues, como en pantalla de Excel; los bordes reales del archivo las sustituyen */
+  border: 1px solid #ebe9e5;
+  padding: 6px 10px;
+  position: relative;
+}
+
+.wrap[data-fit] .table td {
+  overflow-wrap: anywhere;
+  padding: 8px 10px;
+}
+
+.sub {
+  display: block;
+  font-size: 0.82em;
+  font-weight: 500;
+  opacity: 0.8;
+  margin-top: 1px;
+}
+
+/* nota de celda: triángulo rojo como en Excel */
+.hasNote {
+  cursor: help;
+}
+
+.hasNote::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-style: solid;
+  border-width: 0 7px 7px 0;
+  border-color: transparent #d32f2f transparent transparent;
+}
+
+.hasNote:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+}
+
+.tip {
+  position: fixed;
+  z-index: 60;
+  max-width: 320px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+  transform-origin: left top;
+  animation: tip-in 125ms var(--ease-out);
+}
+
+.tipLabel {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ff8a80;
+  margin-bottom: 4px;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip {
+    animation-name: tip-fade;
+  }
+  @keyframes tip-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

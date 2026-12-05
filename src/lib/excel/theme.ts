@@ -102,3 +102,25 @@ export function resolveColor(ref: ExcelColorRef | undefined, palette: string[]):
   }
   return undefined;
 }
+
+/** Luminancia relativa WCAG de un color `#RRGGBB`. */
+export function luminance(hex: string): number {
+  const ch = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * ch[0]! + 0.7152 * ch[1]! + 0.0722 * ch[2]!;
+}
+
+export function contrastRatio(a: string, b: string): number {
+  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m) as [number, number];
+  return (x + 0.05) / (y + 0.05);
+}
+
+/**
+ * Protección de legibilidad: si el texto casi no contrasta con su relleno (p. ej. texto negro
+ * sobre relleno negro, que Excel corrige con el estilo de la tabla dinámica), usa blanco o negro.
+ */
+export function readableTextColor(fill: string | undefined, color: string | undefined): string | undefined {
+  if (!fill) return color;
+  const text = color ?? '#000000';
+  if (contrastRatio(fill, text) >= 1.8) return color;
+  return luminance(fill) < 0.35 ? '#FFFFFF' : '#000000';
+}

@@ -39,3 +39,14 @@ describe('theme', () => {
     expect(resolveColor({ indexed: 64 }, p)).toBeUndefined();
   });
 });
+
+describe('readableTextColor', () => {
+  it('corrige texto negro sobre relleno negro (encabezado de la tabla dinámica)', async () => {
+    const { readableTextColor } = await import('@/lib/excel/theme');
+    expect(readableTextColor('#000000', '#000000')).toBe('#FFFFFF');
+    expect(readableTextColor('#000000', undefined)).toBe('#FFFFFF');
+    expect(readableTextColor('#1F4E78', '#FFFFFF')).toBe('#FFFFFF');
+    expect(readableTextColor('#64DB55', undefined)).toBeUndefined();
+    expect(readableTextColor(undefined, '#0000FF')).toBe('#0000FF');
+  });
+});

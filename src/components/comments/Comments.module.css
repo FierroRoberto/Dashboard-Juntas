@@ -1,0 +1,98 @@
+/* ---- tabla con comentarios: indicio sutil de que el cursor revela algo ---- */
+
+.target {
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: box-shadow 150ms ease;
+}
+
+.target:focus-visible {
+  box-shadow: 0 0 0 2px var(--red);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .target[data-has-comments]:hover {
+    box-shadow: 0 0 0 2px var(--red-ring);
+  }
+}
+
+/* ---- panel ---- */
+
+.panel {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: clamp(360px, 34vw, 560px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  transform: translateX(16px);
+  visibility: hidden;
+  pointer-events: none;
+  /* salida: rápida */
+  transition: opacity 140ms var(--ease-out), transform 160ms var(--ease-out), visibility 0s linear 160ms;
+}
+
+.panel[data-open] {
+  opacity: 1;
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+  /* entrada: curva de cajón */
+  transition: opacity 180ms var(--ease-out), transform 240ms var(--ease-drawer), visibility 0s;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panelTitle {
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.panelBody {
+  overflow: auto;
+  padding: 16px 20px 20px;
+  display: grid;
+  gap: 18px;
+  overscroll-behavior: contain;
+}
+
+.blockTitle {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .panel[data-open] {
+    transform: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .panel {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: 60vh;
+    transform: translateY(16px);
+  }
+}

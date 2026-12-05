@@ -6,6 +6,7 @@
 import { rcToA1 } from './address';
 import { visibility } from './blocks';
 import { formatCell } from './format';
+import { readableTextColor } from './theme';
 import { cellKey, type CellRange, type CellStyle, type SheetModel } from './model';
 import type { TCell, TRow, TableView } from './view';
 
@@ -29,6 +30,8 @@ function mergeStyle(base: CellStyle, cf: CellStyle | undefined, formatColor: str
     if (cf.color) s.color = cf.color;
     if (cf.bold) s.bold = true;
   }
+  const readable = readableTextColor(s.fill, s.color);
+  if (readable !== s.color) s.color = readable;
   return s;
 }
 

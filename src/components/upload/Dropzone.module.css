@@ -1,0 +1,158 @@
+.zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 44px 28px 40px;
+  border-style: dashed;
+  border-width: 1.5px;
+  border-color: var(--line-strong);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.zone[data-dragging] {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.icon,
+.errorIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--white);
+  background: linear-gradient(160deg, #e0453f, var(--red-strong));
+  box-shadow: 0 8px 18px -8px rgba(211, 47, 47, 0.6);
+  margin-bottom: 6px;
+}
+
+.errorIcon {
+  background: var(--red-soft);
+  color: var(--red);
+  box-shadow: none;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.hint {
+  color: var(--muted);
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+/* ---- procesando ---- */
+
+.busy {
+  border-style: solid;
+}
+
+.spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 3px solid var(--red-soft);
+  border-top-color: var(--red);
+  animation: spin 650ms linear infinite;
+  margin-bottom: 6px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  font-size: 13.5px;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.steps li[data-state='active'] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.steps li[data-state='done'] {
+  color: var(--ink-2);
+}
+
+.bullet {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  flex: none;
+}
+
+.steps li[data-state='done'] .bullet {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+
+.steps li[data-state='active'] .bullet {
+  border-color: var(--red);
+  background: var(--red);
+}
+
+/* ---- error ---- */
+
+.error {
+  border-style: solid;
+  border-color: rgba(211, 47, 47, 0.35);
+}
+
+.errorMsg {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ink-2);
+}
+
+.more {
+  max-width: 60ch;
+  text-align: left;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.more summary {
+  cursor: pointer;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.more ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 1.6s;
+  }
+}
