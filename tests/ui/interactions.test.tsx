@@ -1,13 +1,24 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLOSE_DELAY_MS, CommentsProvider, OPEN_DELAY_MS } from '@/components/comments/CommentsContext';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { FitBoard } from '@/components/board/FitBoard';
+import { CommentTarget } from '@/components/comments/CommentTarget';
+import { CommentsProvider } from '@/components/comments/CommentsContext';
 import { CommentsPanel } from '@/components/comments/CommentsPanel';
-import { HoverTarget } from '@/components/comments/HoverTarget';
-import { ZoomCanvas, ZoomControl } from '@/components/zoom/ZoomCanvas';
 import { ZoomProvider } from '@/components/zoom/ZoomContext';
 import type { CommentsView, TCell } from '@/lib/excel/view';
 import { initialState, reducer } from '@/state/store';
+
+vi.mock('next/navigation', () => ({ usePathname: () => '/ventas/' }));
+
+beforeAll(() => {
+  // jsdom no trae estas API del navegador.
+  window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) as never;
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    disconnect() {}
+  } as never;
+});
 
 const cell = (text: string): TCell => ({ text, style: {}, rowSpan: 1, colSpan: 1, numeric: false, ref: '' });
 const comments: CommentsView = {
@@ -19,7 +30,7 @@ const comments: CommentsView = {
 function Harness({ withComments }: { withComments: boolean }) {
   return (
     <CommentsProvider>
-      <HoverTarget comments={withComments ? [comments] : []} label="Tabla principal">
+      <CommentTarget comments={withComments ? [comments] : []} label="Tabla principal">
         <table>
           <tbody>
             <tr>
@@ -27,104 +38,109 @@ function Harness({ withComments }: { withComments: boolean }) {
             </tr>
           </tbody>
         </table>
-      </HoverTarget>
+      </CommentTarget>
+      <p>afuera</p>
       <CommentsPanel />
     </CommentsProvider>
   );
 }
 
-const panel = () => document.querySelector('aside')!;
+const panel = () => document.querySelector('[data-comments-panel]')!;
+const isOpen = () => panel().hasAttribute('data-open');
 
 describe('panel de comentarios', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => {
-    cleanup();
-    vi.useRealTimers();
-  });
+  afterEach(cleanup);
 
-  it('aparece al pasar el cursor por la tabla (tras un breve retardo) y muestra las 4 columnas', () => {
+  it('pasar el cursor no lo abre; un clic sobre la tabla sí, con las 4 columnas', () => {
     render(<Harness withComments />);
     const target = screen.getByRole('region', { name: /Tabla principal/ });
     fireEvent.pointerEnter(target);
-    expect(panel().hasAttribute('data-open')).toBe(false);
-    act(() => vi.advanceTimersByTime(OPEN_DELAY_MS + 1));
-    expect(panel().hasAttribute('data-open')).toBe(true);
+    fireEvent.mouseOver(target);
+    expect(isOpen()).toBe(false);
+    fireEvent.click(screen.getByText('Querétaro'), { clientX: 100, clientY: 120 });
+    expect(isOpen()).toBe(true);
     for (const h of ['Cedis', 'Problema', 'Plan de Accion', 'Tiempo Estimado']) expect(panel().textContent).toContain(h);
   });
 
-  it('desaparece al salir de la tabla, pero no si el cursor pasa al panel', () => {
+  it('un segundo clic en la misma tabla lo cierra', () => {
     render(<Harness withComments />);
     const target = screen.getByRole('region', { name: /Tabla principal/ });
-    fireEvent.pointerEnter(target);
-    act(() => vi.advanceTimersByTime(OPEN_DELAY_MS + 1));
-    fireEvent.pointerLeave(target);
-    fireEvent.pointerEnter(panel());
-    act(() => vi.advanceTimersByTime(CLOSE_DELAY_MS + 50));
-    expect(panel().hasAttribute('data-open')).toBe(true);
-    fireEvent.pointerLeave(panel());
-    act(() => vi.advanceTimersByTime(CLOSE_DELAY_MS + 1));
-    expect(panel().hasAttribute('data-open')).toBe(false);
+    fireEvent.click(target);
+    expect(isOpen()).toBe(true);
+    fireEvent.click(target);
+    expect(isOpen()).toBe(false);
   });
 
-  it('cruzar la tabla rápidamente no abre el panel', () => {
+  it('se cierra con Esc, con su botón y con un clic fuera', () => {
     render(<Harness withComments />);
     const target = screen.getByRole('region', { name: /Tabla principal/ });
-    fireEvent.pointerEnter(target);
-    act(() => vi.advanceTimersByTime(OPEN_DELAY_MS / 2));
-    fireEvent.pointerLeave(target);
-    act(() => vi.advanceTimersByTime(OPEN_DELAY_MS * 3));
-    expect(panel().hasAttribute('data-open')).toBe(false);
-  });
-
-  it('se cierra con Esc y se abre con el foco del teclado', () => {
-    render(<Harness withComments />);
-    fireEvent.focus(screen.getByRole('region', { name: /Tabla principal/ }));
-    act(() => vi.advanceTimersByTime(OPEN_DELAY_MS + 1));
-    expect(panel().hasAttribute('data-open')).toBe(true);
+    fireEvent.click(target);
     fireEvent.keyDown(window, { key: 'Escape' });
-    expect(panel().hasAttribute('data-open')).toBe(false);
+    expect(isOpen()).toBe(false);
+    fireEvent.click(target);
+    fireEvent.click(screen.getByRole('button', { name: /Cerrar comentarios/, hidden: true }));
+    expect(isOpen()).toBe(false);
+    fireEvent.click(target);
+    fireEvent.pointerDown(screen.getByText('afuera'));
+    expect(isOpen()).toBe(false);
+  });
+
+  it('con el teclado se abre con Enter', () => {
+    render(<Harness withComments />);
+    const target = screen.getByRole('region', { name: /Tabla principal/ });
+    fireEvent.keyDown(target, { key: 'Enter' });
+    expect(isOpen()).toBe(true);
   });
 
   it('una hoja sin tabla de comentarios nunca abre el panel', () => {
     render(<Harness withComments={false} />);
-    fireEvent.pointerEnter(screen.getByRole('region', { name: 'Tabla principal' }));
-    act(() => vi.advanceTimersByTime(1000));
-    expect(panel().hasAttribute('data-open')).toBe(false);
+    const target = screen.getByRole('region', { name: 'Tabla principal' });
+    fireEvent.click(target);
+    fireEvent.keyDown(target, { key: 'Enter' });
+    expect(isOpen()).toBe(false);
+    expect(target.getAttribute('tabindex')).toBeNull();
   });
 });
 
-describe('zoom del dashboard', () => {
+describe('zoom del tablero', () => {
   afterEach(cleanup);
-  const zoom = () => (screen.getByTestId('zoom-inner') as HTMLElement).style.zoom;
   const setup = () =>
     render(
       <ZoomProvider>
-        <ZoomControl />
-        <ZoomCanvas>
-          <p>contenido</p>
-        </ZoomCanvas>
+        <aside>barra lateral</aside>
+        <FitBoard label="Tablero de prueba" items={[{ key: 'a', node: <p>contenido</p> }]} />
       </ZoomProvider>,
     );
+  const board = () => screen.getByRole('region', { name: 'Tablero de prueba' });
+  const pct = () => document.querySelector('button[aria-hidden]')?.textContent ?? '';
 
-  it('Ctrl + rueda acerca y aleja; la rueda sola no cambia el zoom', () => {
+  it('la rueda sola acerca y aleja sobre el tablero, sin bajar de 100 %', () => {
     setup();
-    fireEvent.wheel(window, { deltaY: 100 });
-    expect(zoom()).toBe('1');
-    fireEvent.wheel(window, { deltaY: -200, ctrlKey: true });
-    expect(Number(zoom())).toBeGreaterThan(1);
-    fireEvent.wheel(window, { deltaY: 2000, ctrlKey: true });
-    expect(zoom()).toBe('0.5');
+    fireEvent.wheel(board(), { deltaY: -300 });
+    expect(board().hasAttribute('data-zoomed')).toBe(true);
+    expect(pct()).not.toContain('100 %');
+    fireEvent.wheel(board(), { deltaY: 5000 });
+    expect(board().hasAttribute('data-zoomed')).toBe(false);
+    expect(pct()).toContain('100 %');
   });
 
-  it('Ctrl+0 y el indicador de porcentaje restablecen a 100 %', () => {
+  it('la rueda sobre la barra lateral no hace zoom', () => {
+    setup();
+    fireEvent.wheel(screen.getByText('barra lateral'), { deltaY: -300 });
+    expect(board().hasAttribute('data-zoomed')).toBe(false);
+  });
+
+  it('Ctrl+0 y el botón "Ver completo" regresan a 100 %', () => {
     setup();
     fireEvent.keyDown(window, { key: '=', ctrlKey: true });
-    expect(zoom()).toBe('1.1');
+    expect(pct()).toContain('125 %');
     fireEvent.keyDown(window, { key: '0', ctrlKey: true });
-    expect(zoom()).toBe('1');
-    fireEvent.keyDown(window, { key: '-', ctrlKey: true });
-    fireEvent.click(screen.getByRole('button', { name: /Restablecer/ }));
-    expect(zoom()).toBe('1');
+    expect(board().hasAttribute('data-zoomed')).toBe(false);
+    fireEvent.wheel(board(), { deltaY: -300 });
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /Ver completo/, hidden: true }));
+    });
+    expect(board().hasAttribute('data-zoomed')).toBe(false);
   });
 });
 

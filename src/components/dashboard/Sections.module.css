@@ -1,81 +1,180 @@
+/* ---- encabezado de página: compacto para dejarle el alto a las tablas ---- */
+
 .pageHeader {
-  margin: 4px 0 26px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  animation: header-in 420ms var(--ease-out) both;
 }
 
-.stack {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 22px;
+.pageHeading {
+  min-width: 0;
 }
+
+.pageTitle {
+  margin: 4px 0 0;
+  font-size: 24px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.pageSoft {
+  color: var(--muted-soft);
+  font-weight: 700;
+}
+
+.hints {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.hints span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hints kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 1px 0 var(--line-strong);
+  color: var(--ink-2);
+}
+
+@keyframes header-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ---- tarjeta ---- */
 
 .card {
-  padding: 22px 24px 24px;
+  padding: 13px 14px 14px;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.card[data-phase='measure'] {
+  width: max-content;
+}
+
+.card[data-phase='laid'] {
+  height: 100%;
 }
 
 .cardHeader {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.cardHeading {
+  min-width: 0;
 }
 
 .cardTitle {
   margin: 0;
-  font-size: 20px;
+  font-size: 15px;
   font-weight: 780;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.012em;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .meta {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   color: var(--muted);
-  font-size: 12.5px;
-}
-
-.bareMeta {
-  margin: 0 0 14px;
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex: none;
-  padding: 5px 10px;
+  padding: 4px 9px 4px 8px;
+  border: 0;
   border-radius: 999px;
   background: var(--red-soft);
   color: var(--red-strong);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 11px;
+  font-weight: 700;
   white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 140ms var(--ease-out);
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    background: #fbdcdc;
+  }
 }
 
 .body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
-  justify-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
 }
 
-.body > * {
+.card[data-phase='laid'] .body {
+  flex: 1;
+}
+
+.card[data-phase='flow'] .body > * {
   max-width: 100%;
 }
 
+/* ---- capturas (TD): la grande a la izquierda, las demás apiladas a la derecha ---- */
+
 .images {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: flex-start;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows, 1), auto);
+  gap: 10px;
+  justify-content: start;
+  align-content: start;
+}
+
+.images[data-count='2'] {
+  --rows: 1;
+}
+
+.images[data-count='3'] {
+  --rows: 2;
+}
+
+.images[data-count='3'] .figure:first-child {
+  grid-row: span 2;
 }
 
 .figure {
   margin: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   overflow: hidden;
-  border: 1px solid var(--line);
+  box-shadow: 0 0 0 1px var(--t-line);
   background: var(--white);
   max-width: 100%;
 }
@@ -86,16 +185,33 @@
   height: auto;
 }
 
+.card[data-phase='flow'] .images {
+  grid-auto-flow: row;
+  grid-template-rows: none;
+}
+
+.card[data-phase='flow'] .images .figure:first-child {
+  grid-row: auto;
+}
+
 .empty {
   color: var(--muted);
   margin: 0;
 }
 
-@media (max-width: 700px) {
-  .cardHeader {
-    flex-direction: column;
+@media (max-width: 900px) {
+  .hints {
+    display: none;
   }
-  .card {
-    padding: 18px 16px 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pageHeader {
+    animation-name: header-fade;
+  }
+  @keyframes header-fade {
+    from {
+      opacity: 0;
+    }
   }
 }

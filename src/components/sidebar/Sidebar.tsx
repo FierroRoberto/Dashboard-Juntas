@@ -1,9 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Brand } from '@/components/Brand';
-import { ZoomControl } from '@/components/zoom/ZoomCanvas';
 import { useDashboard } from '@/state/store';
 import styles from './Sidebar.module.css';
 
@@ -47,6 +46,20 @@ export function Sidebar() {
   const pathname = norm(usePathname() ?? '/');
   const router = useRouter();
   const { state, reset } = useDashboard();
+  const navRef = useRef<HTMLElement>(null);
+  const [pill, setPill] = useState<{ y: number; h: number; animate: boolean } | null>(null);
+
+  // Indicador de la sección activa: se desliza de un botón a otro en lugar de saltar.
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const el = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !el) {
+      setPill(null);
+      return;
+    }
+    const y = el.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
+    setPill((prev) => ({ y, h: el.offsetHeight, animate: prev !== null }));
+  }, [pathname]);
 
   const loadAnother = () => {
     reset();
@@ -62,7 +75,8 @@ export function Sidebar() {
         <Brand subtitle="Indicadores regionales" />
       </div>
 
-      <nav aria-label="Secciones" className={styles.nav}>
+      <nav aria-label="Secciones" className={styles.nav} ref={navRef}>
+        {pill && <span className={styles.pill} data-animate={pill.animate || undefined} style={{ transform: `translateY(${pill.y}px)`, height: pill.h }} aria-hidden="true" />}
         {GROUPS.map((g) => (
           <div key={g.label} className={styles.group}>
             <p className={styles.groupLabel}>{g.label}</p>
@@ -84,12 +98,6 @@ export function Sidebar() {
       </nav>
 
       <div className={styles.footer}>
-        <div className={styles.zoom}>
-          <span className={styles.zoomLabel}>
-            Zoom <kbd>Ctrl</kbd> + rueda
-          </span>
-          <ZoomControl />
-        </div>
         <div className={styles.file}>
           <span className={styles.fileIcon} aria-hidden="true">
             {ic('M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5')}
@@ -101,6 +109,10 @@ export function Sidebar() {
         <button type="button" className={`btn ${styles.another}`} onClick={loadAnother}>
           Cargar otro archivo
         </button>
+        <div className={styles.signature}>
+          <p className={styles.tagline}>Simplificamos el mundo ferretero</p>
+          <p className={styles.author}>Por Roberto Fierro A.</p>
+        </div>
       </div>
     </aside>
   );

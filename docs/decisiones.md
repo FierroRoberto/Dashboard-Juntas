@@ -24,3 +24,15 @@
 | 20 | Fuentes **autoalojadas** (Fontsource: Manrope y JetBrains Mono) | No hay peticiones a terceros al usar la app. |
 | 21 | Estilo del **Analizador GAFI** | Rojo `#D32F2F`, fondo cálido `#F4F3F0`, tarjetas blancas; textos secundarios ajustados para contraste AA. |
 | 22 | El Excel real **no se sube** al repositorio | `.gitignore` excluye `*.xlsx`/`*.xlsb`; las pruebas con el archivo real se omiten si no está. |
+
+## Ajustes de diciembre 2026
+
+| # | Decisión | Por qué |
+|---|---|---|
+| 23 | Barra lateral de 228 px (15 % menos) y sin control de zoom | Pedido del usuario; la barra completa cabe desde 600 px de alto, sin scroll. |
+| 24 | **Tablero sin scroll** (`lib/layout/fit.ts` + `board/FitBoard.tsx`) | El usuario eligió ver todas las tablas a la vez, reducidas. Se mide cada tarjeta a su tamaño natural, se prueban todos los repartos en filas (y órdenes, con preferencia por el original) y se elige el de escala más grande. Las filas se estiran para quedar alineadas. Se escala con `transform`, que no altera las medidas. |
+| 25 | Zoom con la **rueda sola** sobre el tablero (100–400 %) y arrastre para mover | Como no hay scroll, la rueda queda libre para el zoom. La barra lateral y el panel no reaccionan a la rueda. |
+| 26 | Comentarios con **clic**, en **panel flotante** junto al clic (no modal) | Pedido del usuario: el cursor ya no los abre. Flotante y no modal para ver la tabla y sus comentarios a la vez sin oscurecer el tablero. Es 25 % más ancho y 25 % más bajo que el panel anterior, con letra dos pasos menor (10.5 px), para que quepa con poco o nada de scroll. Un arrastre con zoom no cuenta como clic. |
+| 27 | **Estilo único de tablas** (`lib/excel/palette.ts`) | Cada color del Excel se clasifica por familia y se sustituye por un tono fijo; encabezados en azul marino unificado (`#1F4E78`), elegido por el usuario. Misma letra y tamaño (12.5 px) y cuadrícula uniforme en todas las tablas. Sustituye la decisión de mostrar los colores exactamente como vienen. |
+| 28 | Logo con **anillo rojo que pulsa** | Como en GAFI Dashboard; más una onda al cargar. Sin movimiento si el sistema pide reducir animaciones. |
+

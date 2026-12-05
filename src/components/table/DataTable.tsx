@@ -1,31 +1,39 @@
 'use client';
 /**
- * Dibuja una tabla tal como viene del Excel: textos con su formato, rellenos, colores, negritas,
- * alineación, bordes, combinadas y notas de celda. No ordena, no filtra, no calcula.
+ * Dibuja una tabla del Excel con un estilo único para todo el tablero:
+ *  - misma tipografía y tamaño en todas las tablas (se ignora el tamaño de fuente del archivo);
+ *  - colores de relleno y texto unificados por familia (ver lib/excel/palette);
+ *  - cuadrícula uniforme (se ignoran los bordes del archivo).
+ * Se conservan textos, negritas, cursivas, alineación, celdas combinadas y notas de celda.
+ * No ordena, no filtra, no calcula.
+ *
+ * Modos:
+ *  - natural: columnas con el ancho del Excel (se usa para medir y en pantallas angostas).
+ *  - fill: llena el ancho de su tarjeta en la cuadrícula (y el alto, con `grow`); las columnas crecen en proporción.
+ *  - fit: compacto para el panel de comentarios; ajusta el texto en varias líneas.
  */
 import { memo, useCallback, useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { standardize } from '@/lib/excel/palette';
 import type { TCell, TableView } from '@/lib/excel/view';
 import styles from './DataTable.module.css';
 
-function cellStyle(c: TCell, fit: boolean): CSSProperties {
+export type TableLayout = 'natural' | 'fill' | 'fit';
+
+function cellProps(c: TCell, layout: TableLayout): { style: CSSProperties; header: boolean } {
   const s = c.style;
+  const std = standardize(s);
   const css: CSSProperties = {
     textAlign: s.hAlign ?? (c.numeric ? 'right' : 'left'),
     verticalAlign: s.vAlign ?? 'middle',
-    whiteSpace: s.wrap || fit || c.text.includes('\n') ? 'pre-wrap' : 'nowrap',
+    whiteSpace: s.wrap || layout === 'fit' || c.text.includes('\n') ? 'pre-wrap' : 'nowrap',
   };
-  if (s.fill) css.background = s.fill;
-  if (s.color) css.color = s.color;
+  if (std.fill) css.background = std.fill;
+  if (std.color) css.color = std.color;
   if (s.bold) css.fontWeight = 700;
   if (s.italic) css.fontStyle = 'italic';
   if (s.underline) css.textDecoration = 'underline';
-  if (s.fontSize && !fit) css.fontSize = `${(s.fontSize / 11).toFixed(3)}em`;
-  if (s.border?.top) css.borderTop = s.border.top;
-  if (s.border?.right) css.borderRight = s.border.right;
-  if (s.border?.bottom) css.borderBottom = s.border.bottom;
-  if (s.border?.left) css.borderLeft = s.border.left;
-  return css;
+  return { style: css, header: std.family === 'header' };
 }
 
 interface Tip {
@@ -34,9 +42,11 @@ interface Tip {
   y: number;
 }
 
-function DataTableImpl({ table, label, fit = false }: { table: TableView; label: string; fit?: boolean }) {
+function DataTableImpl({ table, label, layout = 'natural', grow = false }: { table: TableView; label: string; layout?: TableLayout; grow?: boolean }) {
   const [tip, setTip] = useState<Tip | null>(null);
   const total = table.cols.reduce((a, b) => a + b, 0) || 1;
+  // En «fill» las columnas parten de su ancho del Excel y el navegador reparte el espacio extra sin recortar cifras.
+  const pct = layout === 'fit';
 
   const showTip = useCallback((el: HTMLElement, text: string) => {
     const r = el.getBoundingClientRect();
@@ -45,13 +55,13 @@ function DataTableImpl({ table, label, fit = false }: { table: TableView; label:
   const hideTip = useCallback(() => setTip(null), []);
 
   return (
-    <div className={styles.wrap} data-fit={fit || undefined}>
+    <div className={styles.wrap} data-layout={layout} data-grow={grow || undefined}>
       {table.caption && <p className={styles.caption}>{table.caption}</p>}
-      <div className={styles.scroll}>
+      <div className={styles.frame}>
         <table className={styles.table} aria-label={table.caption ? `${label} · ${table.caption}` : label}>
           <colgroup>
             {table.cols.map((w, i) => (
-              <col key={i} style={fit ? { width: `${((w / total) * 100).toFixed(2)}%` } : { width: w, minWidth: w }} />
+              <col key={i} style={pct ? { width: `${((w / total) * 100).toFixed(3)}%` } : { width: w, minWidth: w }} />
             ))}
           </colgroup>
           <tbody>
@@ -59,6 +69,7 @@ function DataTableImpl({ table, label, fit = false }: { table: TableView; label:
               <tr key={ri} data-source={row.source}>
                 {row.cells.map((c, ci) => {
                   if (!c) return null;
+                  const { style, header } = cellProps(c, layout);
                   const noteHandlers = c.note
                     ? {
                         tabIndex: 0,
@@ -74,7 +85,8 @@ function DataTableImpl({ table, label, fit = false }: { table: TableView; label:
                       key={ci}
                       rowSpan={c.rowSpan > 1 ? c.rowSpan : undefined}
                       colSpan={c.colSpan > 1 ? c.colSpan : undefined}
-                      style={cellStyle(c, fit)}
+                      style={style}
+                      data-h={header || undefined}
                       className={c.note ? styles.hasNote : undefined}
                       {...noteHandlers}
                     >

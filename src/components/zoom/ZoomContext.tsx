@@ -1,72 +1,86 @@
 'use client';
 /**
- * Zoom del dashboard completo.
- *  - Ctrl/⌘ + rueda (y pellizco en trackpad, que el navegador envía como rueda + Ctrl): acercar/alejar anclado al cursor.
- *  - La rueda sola desplaza la página con normalidad.
- *  - Ctrl/⌘ + 0 restablece; Ctrl/⌘ + = / − cambian de 10 en 10 %.
- * Se usa la propiedad CSS `zoom` sobre el lienzo: el contenido se reacomoda, el texto sigue nítido
- * y el scroll queda correcto. La barra lateral queda fuera del lienzo y nunca se escala.
- * Los atajos de teclado no se animan (se usan muchas veces).
+ * Zoom del tablero.
+ * El tablero siempre cabe completo en pantalla (100 %). Desde ahí:
+ *  - la rueda del mouse acerca o aleja, anclada al punto bajo el cursor (no hace falta Ctrl);
+ *  - con zoom, se arrastra para mover la vista;
+ *  - Ctrl/⌘ + 0 restablece; Ctrl/⌘ + = / − cambian de 25 en 25 %.
+ * La barra lateral y el panel de comentarios nunca se escalan ni reaccionan a la rueda.
+ * Al cambiar de sección, el zoom vuelve a 100 %.
  */
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { usePathname } from 'next/navigation';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-export const ZOOM_MIN = 0.5;
-export const ZOOM_MAX = 2;
-export const ZOOM_STEP = 0.1;
+export const ZOOM_MIN = 1;
+export const ZOOM_MAX = 4;
+export const ZOOM_STEP = 0.25;
 
 export const clampZoom = (z: number): number => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(z * 100) / 100));
 
+interface Anchor {
+  x: number;
+  y: number;
+}
+
 interface ZoomCtx {
-  scale: number;
-  zoomTo: (next: number, anchor?: { x: number; y: number }) => void;
-  zoomBy: (delta: number) => void;
+  zoom: number;
+  zoomTo: (next: number, anchor?: Anchor) => void;
+  /** Multiplica el zoom actual (para la rueda). */
+  zoomBy: (factor: number, anchor?: Anchor) => void;
   reset: () => void;
-  canvasRef: RefObject<HTMLDivElement | null>;
+  /** El área que se escala y se desplaza. */
+  setViewport: (el: HTMLElement | null) => void;
 }
 
 const Ctx = createContext<ZoomCtx | null>(null);
 
 export function ZoomProvider({ children }: { children: ReactNode }) {
-  const [scale, setScale] = useState(1);
-  const scaleRef = useRef(1);
-  const canvasRef = useRef<HTMLDivElement | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const zoomRef = useRef(1);
+  const viewport = useRef<HTMLElement | null>(null);
   const pending = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
+  const pathname = usePathname();
+  const [lastPath, setLastPath] = useState(pathname);
 
-  const zoomTo = useCallback((next: number, anchor?: { x: number; y: number }) => {
-    const el = canvasRef.current;
+  // Cada sección empieza completa en pantalla.
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setZoom(1);
+  }
+
+  const setViewport = useCallback((el: HTMLElement | null) => {
+    viewport.current = el;
+  }, []);
+
+  const zoomTo = useCallback((next: number, anchor?: Anchor) => {
+    const el = viewport.current;
     const target = clampZoom(next);
-    if (target === scaleRef.current) return;
+    if (target === zoomRef.current) return;
     if (el) {
       const rect = el.getBoundingClientRect();
       const x = anchor ? anchor.x - rect.left : el.clientWidth / 2;
       const y = anchor ? anchor.y - rect.top : el.clientHeight / 2;
-      pending.current = { px: (el.scrollLeft + x) / scaleRef.current, py: (el.scrollTop + y) / scaleRef.current, x, y };
+      pending.current = { px: (el.scrollLeft + x) / zoomRef.current, py: (el.scrollTop + y) / zoomRef.current, x, y };
     }
-    scaleRef.current = target;
-    setScale(target);
+    zoomRef.current = target;
+    setZoom(target);
   }, []);
 
-  const zoomBy = useCallback((delta: number) => zoomTo(scaleRef.current + delta), [zoomTo]);
+  const zoomBy = useCallback((factor: number, anchor?: Anchor) => zoomTo(zoomRef.current * factor, anchor), [zoomTo]);
   const reset = useCallback(() => zoomTo(1), [zoomTo]);
 
-  // Mantener bajo el cursor el mismo punto del contenido después de cambiar la escala.
+  // Mantener bajo el cursor el mismo punto del tablero después de cambiar la escala.
   useLayoutEffect(() => {
-    const el = canvasRef.current;
+    zoomRef.current = zoom;
+    const el = viewport.current;
     const p = pending.current;
     if (!el || !p) return;
-    el.scrollLeft = p.px * scale - p.x;
-    el.scrollTop = p.py * scale - p.y;
+    el.scrollLeft = p.px * zoom - p.x;
+    el.scrollTop = p.py * zoom - p.y;
     pending.current = null;
-  }, [scale]);
+  }, [zoom]);
 
   useEffect(() => {
-    const onWheel = (e: WheelEvent) => {
-      if (!(e.ctrlKey || e.metaKey)) return; // rueda sola = scroll normal
-      e.preventDefault(); // evita el zoom del navegador (que también escalaría la barra lateral)
-      const lines = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
-      const factor = Math.exp(-e.deltaY * lines * 0.0015);
-      zoomTo(scaleRef.current * factor, { x: e.clientX, y: e.clientY });
-    };
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       if (e.key === '0' || e.code === 'Numpad0') {
@@ -74,21 +88,17 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
         zoomTo(1);
       } else if (e.key === '=' || e.key === '+' || e.code === 'NumpadAdd') {
         e.preventDefault();
-        zoomTo(scaleRef.current + ZOOM_STEP);
+        zoomTo(zoomRef.current + ZOOM_STEP);
       } else if (e.key === '-' || e.code === 'NumpadSubtract') {
         e.preventDefault();
-        zoomTo(scaleRef.current - ZOOM_STEP);
+        zoomTo(zoomRef.current - ZOOM_STEP);
       }
     };
-    window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('keydown', onKey);
-    };
+    return () => window.removeEventListener('keydown', onKey);
   }, [zoomTo]);
 
-  const value = useMemo(() => ({ scale, zoomTo, zoomBy, reset, canvasRef }), [scale, zoomTo, zoomBy, reset]);
+  const value = useMemo(() => ({ zoom, zoomTo, zoomBy, reset, setViewport }), [zoom, zoomTo, zoomBy, reset, setViewport]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

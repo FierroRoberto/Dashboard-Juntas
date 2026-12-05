@@ -4,7 +4,6 @@ import { useEffect, type ReactNode } from 'react';
 import { CommentsProvider } from '@/components/comments/CommentsContext';
 import { CommentsPanel } from '@/components/comments/CommentsPanel';
 import { Sidebar } from '@/components/sidebar/Sidebar';
-import { ZoomCanvas } from '@/components/zoom/ZoomCanvas';
 import { ZoomProvider } from '@/components/zoom/ZoomContext';
 import { useDashboard } from '@/state/store';
 import styles from './layout.module.css';
@@ -27,8 +26,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <CommentsProvider>
         <div className={styles.shell}>
           <Sidebar />
-          <main className={styles.main}>
-            <ZoomCanvas>{children}</ZoomCanvas>
+          <main className={styles.main} id="contenido" tabIndex={-1}>
+            {children}
           </main>
         </div>
         <CommentsPanel />

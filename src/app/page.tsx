@@ -16,14 +16,21 @@ export default function UploadPage() {
       </header>
 
       <main className={styles.main}>
+        <div className={styles.intro}>
         <p className="eyebrow">Indicadores regionales · Norte y Centro</p>
         <h1 className="display">
           Tablero de indicadores. <span className="soft">Sube tu Excel y listo.</span>
         </h1>
         <p className="lead">
           El archivo se procesa en tu navegador: no se sube a ningún servidor. La app valida las 17 hojas del reporte y muestra
-          cada una tal como viene en el Excel.
+          cada una con un estilo uniforme y fácil de leer.
         </p>
+        <ul className={styles.facts}>
+          <li>17 hojas validadas</li>
+          <li>.xlsx y .xlsb</li>
+          <li>Sin servidor</li>
+        </ul>
+        </div>
         <div className={styles.drop}>
           <Dropzone onReady={onReady} />
         </div>

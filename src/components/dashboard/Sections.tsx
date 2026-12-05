@@ -1,6 +1,8 @@
 'use client';
-import type { ReactNode } from 'react';
-import { HoverTarget } from '@/components/comments/HoverTarget';
+import type { MouseEvent, ReactNode } from 'react';
+import { useBoardPhase } from '@/components/board/FitBoard';
+import { CommentTarget } from '@/components/comments/CommentTarget';
+import { useComments } from '@/components/comments/CommentsContext';
 import { DataTable } from '@/components/table/DataTable';
 import { SPEC_BY_ID } from '@/lib/excel/manifest';
 import type { CommentsView, ImageView, SheetView, TableView, UnifiedView } from '@/lib/excel/view';
@@ -10,29 +12,39 @@ import styles from './Sections.module.css';
 const AREA: Record<string, string> = { ventas: 'Ventas', operaciones: 'Operaciones', tablero: 'Tablero general' };
 const ZONE: Record<string, string> = { norte: 'Zona Norte', centro: 'Zona Centro', general: 'General' };
 
-function CommentsChip({ count }: { count: number }) {
-  if (!count) return null;
+const CHAT = (
+  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+  </svg>
+);
+
+/** Botón de la tarjeta: otra forma (accesible con teclado) de abrir los comentarios. */
+function CommentsButton({ comments, title }: { comments: CommentsView[]; title: string }) {
+  const { openAt } = useComments();
+  if (!comments.length) return null;
+  const onClick = (e: MouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    openAt(comments, { x: r.right - 8, y: r.bottom }, { trigger: e.currentTarget, owner: `btn-${title}` });
+  };
   return (
-    <span className={styles.chip} title="Pasa el cursor sobre la tabla para ver los comentarios">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
-      </svg>
-      Comentarios al pasar el cursor
-    </span>
+    <button type="button" className={styles.chip} onClick={onClick} aria-label={`Ver comentarios de ${title}`} data-has-comments>
+      {CHAT}
+      Comentarios
+    </button>
   );
 }
 
 function Images({ images, label }: { images: ImageView[]; label: string }) {
   const { state } = useDashboard();
   return (
-    <div className={styles.images}>
+    <div className={styles.images} data-count={images.length}>
       {images.map((img, i) => {
         const src = state.imageUrls[img.hash];
         if (!src) return null;
         return (
           <figure key={img.id} className={styles.figure}>
             {/* eslint-disable-next-line @next/next/no-img-element -- imagen blob: local, sin optimizador */}
-            <img src={src} alt={`${label}: captura ${i + 1} de ${images.length}`} width={img.width} height={img.height} loading="lazy" decoding="async" />
+            <img src={src} alt={`${label}: captura ${i + 1} de ${images.length}`} width={img.width} height={img.height} decoding="async" />
           </figure>
         );
       })}
@@ -40,56 +52,58 @@ function Images({ images, label }: { images: ImageView[]; label: string }) {
   );
 }
 
-function Card({ eyebrow, title, meta, chip, id, bare, children }: { eyebrow: string; title: string; meta?: string; chip?: ReactNode; id: string; bare?: boolean; children: ReactNode }) {
-  if (bare)
-    return (
-      <section className={`card ${styles.card}`} aria-label={title}>
-        {meta && <p className={`${styles.meta} ${styles.bareMeta}`}>{meta}</p>}
-        <div className={styles.body}>{children}</div>
-      </section>
-    );
+function Card({ title, meta, chip, id, bare, eyebrow, children }: { eyebrow: string; title: string; meta?: string; chip?: ReactNode; id: string; bare?: boolean; children: ReactNode }) {
+  const phase = useBoardPhase();
   return (
-    <section className={`card ${styles.card}`} aria-labelledby={`${id}-title`}>
-      <header className={styles.cardHeader}>
-        <div>
-          <p className="sr-only">{eyebrow}</p>
-          <h2 className={styles.cardTitle} id={`${id}-title`}>
-            {title}
-          </h2>
-          {meta && <p className={styles.meta}>{meta}</p>}
-        </div>
-        {chip}
-      </header>
+    <section className={`card ${styles.card}`} data-phase={phase} aria-labelledby={bare ? undefined : `${id}-title`} aria-label={bare ? title : undefined}>
+      {!bare && (
+        <header className={styles.cardHeader}>
+          <div className={styles.cardHeading}>
+            <p className="sr-only">{eyebrow}</p>
+            <h2 className={styles.cardTitle} id={`${id}-title`}>
+              {title}
+            </h2>
+            {meta && <p className={styles.meta}>{meta}</p>}
+          </div>
+          {chip}
+        </header>
+      )}
       <div className={styles.body}>{children}</div>
     </section>
   );
 }
 
 function Tables({ tables, images, comments, label }: { tables: TableView[]; images: ImageView[]; comments: CommentsView[]; label: string }) {
+  const phase = useBoardPhase();
+  const laid = phase === 'laid';
   return (
     <>
-      {tables.map((t, i) => (
-        <HoverTarget key={t.id} comments={comments} label={tables.length > 1 ? `${label}, tabla ${i + 1}` : label}>
-          <DataTable table={t} label={label} />
-        </HoverTarget>
-      ))}
+      {tables.map((t, i) => {
+        // En el tablero, la última tabla de la tarjeta llena el espacio que sobra.
+        const grow = laid && i === tables.length - 1 && !images.length;
+        return (
+          <CommentTarget key={t.id} comments={comments} label={tables.length > 1 ? `${label}, tabla ${i + 1}` : label} grow={grow}>
+            <DataTable table={t} label={label} layout={laid ? 'fill' : 'natural'} grow={grow} />
+          </CommentTarget>
+        );
+      })}
       {images.length > 0 && (
-        <HoverTarget comments={comments} label={`${label}, capturas`}>
+        <CommentTarget comments={comments} label={`${label}, capturas`} grow={laid}>
           <Images images={images} label={label} />
-        </HoverTarget>
+        </CommentTarget>
       )}
       {!tables.length && !images.length && <p className={styles.empty}>Esta hoja no tiene tablas visibles.</p>}
     </>
   );
 }
 
-/** Una hoja como dashboard independiente (Inicio y vistas por zona). */
+/** Una hoja como tarjeta independiente (Inicio y vistas por zona). */
 export function SheetSection({ view, bare = false }: { view: SheetView; bare?: boolean }) {
   const spec = SPEC_BY_ID[view.id];
   const comments = view.comments ? [view.comments] : [];
   const eyebrow = view.zone === 'general' ? AREA[view.area]! : `${AREA[view.area]} · ${ZONE[view.zone]}`;
   return (
-    <Card id={view.id} bare={bare} eyebrow={eyebrow} title={spec.displayName} meta={view.name !== spec.displayName ? `Hoja “${view.name}”` : undefined} chip={<CommentsChip count={comments.length} />}>
+    <Card id={view.id} bare={bare} eyebrow={eyebrow} title={spec.displayName} meta={view.name !== spec.displayName ? `Hoja “${view.name}”` : undefined} chip={<CommentsButton comments={comments} title={spec.displayName} />}>
       <Tables tables={view.tables} images={view.images} comments={comments} label={view.name} />
     </Card>
   );
@@ -100,7 +114,7 @@ export function UnifiedSection({ view }: { view: UnifiedView }) {
   const { state } = useDashboard();
   const names = view.sources.map((s) => state.model?.sheets[s].name ?? SPEC_BY_ID[s].displayName);
   return (
-    <Card id={`u-${view.metric}`} eyebrow={`${AREA[view.area]} · Norte y Centro`} title={view.title} meta={`Hojas: ${names.join(' · ')}`} chip={<CommentsChip count={view.comments.length} />}>
+    <Card id={`u-${view.metric}`} eyebrow={`${AREA[view.area]} · Norte y Centro`} title={view.title} meta={names.join(' · ')} chip={<CommentsButton comments={view.comments} title={view.title} />}>
       <Tables tables={view.tables} images={view.images} comments={view.comments} label={view.title} />
     </Card>
   );
@@ -109,15 +123,24 @@ export function UnifiedSection({ view }: { view: UnifiedView }) {
 export function PageHeader({ eyebrow, title, soft }: { eyebrow: string; title: string; soft?: string }) {
   return (
     <header className={styles.pageHeader}>
-      <p className="eyebrow">{eyebrow}</p>
-      <h1 className="display">
-        {title}
-        {soft && <span className="soft"> {soft}</span>}
-      </h1>
+      <div className={styles.pageHeading}>
+        <p className="eyebrow">{eyebrow}</p>
+        <h1 className={styles.pageTitle}>
+          {title}
+          {soft && <span className={styles.pageSoft}> {soft}</span>}
+        </h1>
+      </div>
+      <p className={styles.hints} aria-hidden="true">
+        <span>
+          <kbd>Rueda</kbd> acercar
+        </span>
+        <span>
+          <kbd>Arrastrar</kbd> mover
+        </span>
+        <span>
+          <kbd>Clic</kbd> en tabla: comentarios
+        </span>
+      </p>
     </header>
   );
-}
-
-export function Stack({ children }: { children: ReactNode }) {
-  return <div className={styles.stack}>{children}</div>;
 }

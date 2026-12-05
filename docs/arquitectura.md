@@ -15,7 +15,7 @@ flowchart LR
     D --> B[blocks.ts] & CF[cf.ts] & T[table.ts] & UN[unify.ts]
   end
   D -->|DashboardModel + imágenes transferidas| S[state/store.tsx]
-  S --> UI[Páginas (dash)/ · Sidebar · Sections · DataTable · CommentsPanel · ZoomCanvas]
+  S --> UI[Páginas (dash)/ · Sidebar · Sections · DataTable · CommentsPanel · FitBoard]
 ```
 
 ## Módulos y dependencias
@@ -45,8 +45,8 @@ graph TD
   client[worker/client.ts] --> validate
   store[state/store.tsx] --> client
   pages[app/(dash)/*] --> views[components/dashboard/Views.tsx]
-  views --> sections[Sections.tsx] --> datatable[table/DataTable.tsx] & hover[comments/HoverTarget.tsx]
-  layout[app/(dash)/layout.tsx] --> sidebar[sidebar/Sidebar.tsx] & zoom[zoom/*] & panel[comments/CommentsPanel.tsx]
+  views --> board[board/FitBoard.tsx] --> sections[Sections.tsx] --> datatable[table/DataTable.tsx] & hover[comments/CommentTarget.tsx]
+  layout[app/(dash)/layout.tsx] --> sidebar[sidebar/Sidebar.tsx] & zoom[zoom/ZoomContext.tsx] & panel[comments/CommentsPanel.tsx]
 ```
 
 ## Modelos

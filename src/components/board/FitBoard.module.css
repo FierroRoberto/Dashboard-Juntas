@@ -1,0 +1,158 @@
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  outline: none;
+  overscroll-behavior: contain;
+}
+
+.viewport[data-zoomed] {
+  cursor: grab;
+}
+
+.viewport[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* ---- medición: oculto, cada tarjeta a su tamaño natural ---- */
+
+.measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.measureItem {
+  width: max-content;
+  flex: none;
+}
+
+/* ---- tablero acomodado ---- */
+
+.sizer {
+  position: relative;
+}
+
+.board {
+  position: absolute;
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.row {
+  display: flex;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.cell {
+  min-width: 0;
+  display: flex;
+  animation: cell-in 460ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+.cell > * {
+  flex: 1;
+  min-width: 0;
+}
+
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+/* ---- pantallas angostas: apilado con desplazamiento ---- */
+
+.viewport[data-phase='flow'] {
+  overflow: auto;
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 2px 2px 24px;
+}
+
+.flowItem {
+  min-width: 0;
+}
+
+/* ---- indicador de zoom ---- */
+
+.zoomChip {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: var(--z-chip);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 10px 30px -10px rgba(31, 26, 28, 0.55);
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 160ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.zoomChip[data-visible] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.zoomChip[data-visible]:active {
+  transform: scale(0.97);
+}
+
+.zoomPct {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  min-width: 4ch;
+}
+
+.zoomSep {
+  width: 1px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell {
+    animation-name: cell-fade;
+  }
+  @keyframes cell-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .zoomChip {
+    transform: none;
+  }
+}

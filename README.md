@@ -6,7 +6,7 @@ Aplicación web que convierte el Excel mensual de **Indicadores Regionales** (Zo
 
 - **Todo ocurre en tu navegador.** El archivo no se sube, no se envía y no se guarda en ningún servidor; tampoco en `localStorage` ni IndexedDB. Al recargar la página hay que elegirlo de nuevo.
 - Acepta **`.xlsx`** (fidelidad completa) y **`.xlsb`** (ver [Limitaciones](#limitaciones-conocidas)).
-- Muestra los datos **tal como vienen en el Excel**: mismos textos, formatos de número, colores, combinadas y notas. No calcula nada nuevo, no tiene gráficos, filtros ni exportación.
+- Muestra los datos del Excel: mismos textos, formatos de número, combinadas y notas, con **un estilo único para todas las tablas** (misma letra y tamaño, encabezados en azul marino, y un solo tono de verde, amarillo, naranja, rojo, azul y gris; cada color conserva su significado). No calcula nada nuevo, no tiene gráficos, filtros ni exportación.
 
 ## Secciones
 
@@ -18,8 +18,9 @@ Aplicación web que convierte el Excel mensual de **Indicadores Regionales** (Zo
 | Ventas Norte / Ventas Centro | Las 5 hojas de ventas de cada zona, cada una por separado |
 | Operaciones Norte / Operaciones Centro | Las 3 hojas de operaciones de cada zona, cada una por separado |
 
-- **Comentarios:** al pasar el cursor (o enfocar con el teclado) sobre una tabla principal, aparece a la derecha la tabla de comentarios de su hoja (Cedis · Problema · Plan de Accion · Tiempo Estimado). Si una hoja no tiene esa tabla, no aparece nada.
-- **Zoom:** <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + rueda (o pellizco en el trackpad), de 50 % a 200 %. La rueda sola desplaza la página. <kbd>Ctrl</kbd>+<kbd>0</kbd> o clic en el porcentaje restablece; <kbd>Ctrl</kbd>+<kbd>=</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd> cambian de 10 en 10 %.
+- **Sin scroll:** en cada sección todas las tablas quedan a la vista. Se acomodan solas en filas y se escalan para caber en la pantalla (en pantallas de 900 px o menos se apilan y la página se desplaza).
+- **Comentarios:** un clic sobre una tabla principal (o Enter/Espacio, o el botón «Comentarios» de la tarjeta) abre, junto al clic, un panel flotante con la tabla de comentarios de su hoja (Cedis · Problema · Plan de Accion · Tiempo Estimado). Se cierra con Esc, con su botón, con un clic fuera o con otro clic en la misma tabla. Si una hoja no tiene esa tabla, el clic no hace nada.
+- **Zoom:** la rueda del mouse sobre el tablero acerca o aleja, anclada al cursor (de 100 % a 400 %, sin Ctrl). Con zoom, se arrastra para mover la vista. El botón «Ver completo» o <kbd>Ctrl</kbd>+<kbd>0</kbd> regresan a 100 %; <kbd>Ctrl</kbd>+<kbd>=</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd> cambian de 25 en 25 %. La rueda sobre la barra lateral no hace nada. Al cambiar de sección, el zoom vuelve a 100 %.
 
 ## Requisitos
 
@@ -80,11 +81,12 @@ src/
   app/                     Rutas (App Router): carga (/) y las 7 secciones en (dash)/
   components/
     upload/                Zona de carga, progreso y errores
-    sidebar/               Barra lateral con los 7 botones y el control de zoom
+    sidebar/               Barra lateral con los 7 botones y la firma
     dashboard/             Secciones (hoja individual y métrica unificada)
     table/                 DataTable: dibuja una tabla fiel al Excel
-    comments/              Panel de comentarios al pasar el cursor
-    zoom/                  Lienzo con zoom (Ctrl + rueda)
+    board/                 Tablero sin scroll: acomodo en filas, escala y zoom con rueda
+    comments/              Panel flotante de comentarios (se abre con clic)
+    zoom/                  Estado del zoom (rueda, atajos, ancla al cursor)
   lib/
     excel/
       readers/             .xlsx (ExcelJS) y .xlsb (SheetJS + lector BIFF12); imágenes desde el ZIP

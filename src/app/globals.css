@@ -24,6 +24,7 @@
   --radius-lg: 16px;
   --radius-md: 14px;
   --radius-sm: 10px;
+  --radius-xs: 8px;
   --shadow-card: 0 1px 2px rgba(31, 26, 28, 0.06), 0 3px 8px -2px rgba(31, 26, 28, 0.08);
   --shadow-float: 0 2px 6px rgba(31, 26, 28, 0.06), 0 24px 60px -18px rgba(31, 26, 28, 0.28);
 
@@ -33,7 +34,24 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --sidebar-w: 268px;
+  /* 268 px − 15 % */
+  --sidebar-w: 228px;
+
+  /* ---- tablas: un solo estilo para todo el tablero ---- */
+  --t-head: #1f4e78; /* azul marino unificado de encabezados */
+  --t-head-line: rgba(255, 255, 255, 0.16);
+  --t-line: #dde2e8;
+  --t-ink: #1d1b1e;
+  --t-size: 12.5px;
+  --t-size-sm: 10.5px; /* dos pasos menos: panel de comentarios */
+  --t-pad-y: 5px;
+  --t-pad-x: 9px;
+
+  /* ---- capas ---- */
+  --z-sidebar: 20;
+  --z-chip: 30;
+  --z-popover: 40;
+  --z-tooltip: 60;
 }
 
 *,
@@ -188,20 +206,81 @@ button {
 }
 
 .brand-tile {
-  width: 44px;
-  height: 44px;
+  position: relative;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
   background: var(--white);
-  border: 1px solid var(--line-strong);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 1px 2px rgba(31, 26, 28, 0.06);
   display: grid;
   place-items: center;
-  box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.08);
   flex: none;
+  animation: tile-in 520ms var(--ease-out) both;
+}
+
+/* Anillo rojo que pulsa despacio alrededor del logo (como en GAFI Dashboard). */
+.brand-tile::before,
+.brand-tile::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 15px;
+  border: 1.5px solid var(--red);
+  pointer-events: none;
+}
+
+.brand-tile::before {
+  opacity: 0.35;
+  animation: ring-breathe 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Onda que sale una vez al cargar, para anunciar la marca. */
+.brand-tile::after {
+  opacity: 0;
+  animation: ring-wave 1100ms var(--ease-out) 260ms 1 both;
 }
 
 .brand-tile img {
-  width: 30px;
+  width: 28px;
   height: auto;
+  animation: logo-in 600ms var(--ease-out) 80ms both;
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82) rotate(-8deg);
+  }
+}
+
+@keyframes ring-breathe {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.045);
+  }
+}
+
+@keyframes ring-wave {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.32);
+  }
 }
 
 .brand-name {
@@ -246,5 +325,14 @@ button {
   .btn:active,
   .icon-btn:active {
     transform: none;
+  }
+  .brand-tile,
+  .brand-tile img,
+  .brand-tile::after {
+    animation: none;
+  }
+  .brand-tile::before {
+    animation: none;
+    opacity: 0.35;
   }
 }
