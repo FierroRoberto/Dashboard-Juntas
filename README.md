@@ -18,7 +18,8 @@ Aplicación web que convierte el Excel mensual de **Indicadores Regionales** (Zo
 | Ventas Norte / Ventas Centro | Las 5 hojas de ventas de cada zona, cada una por separado |
 | Operaciones Norte / Operaciones Centro | Las 3 hojas de operaciones de cada zona, cada una por separado |
 
-- **Sin scroll:** en cada sección todas las tablas quedan a la vista. Se acomodan solas en filas y se escalan para caber en la pantalla (en pantallas de 900 px o menos se apilan y la página se desplaza).
+- **Botones de hoja:** en Ventas, Operaciones y las vistas por zona, arriba de la vista hay un botón por hoja para verla sola a tamaño completo, y «Todas» para ver la sección entera.
+- **Sin scroll:** la hoja elegida (o todas) queda a la vista. Se acomodan solas en filas y se escalan para caber en la pantalla (en pantallas de 900 px o menos se apilan y la página se desplaza).
 - **Comentarios:** un clic sobre una tabla principal (o Enter/Espacio, o el botón «Comentarios» de la tarjeta) abre, junto al clic, un panel flotante con la tabla de comentarios de su hoja (Cedis · Problema · Plan de Accion · Tiempo Estimado). Se cierra con Esc, con su botón, con un clic fuera o con otro clic en la misma tabla. Si una hoja no tiene esa tabla, el clic no hace nada.
 - **Zoom:** la rueda del mouse sobre el tablero acerca o aleja, anclada al cursor (de 100 % a 400 %, sin Ctrl). Con zoom, se arrastra para mover la vista. El botón «Ver completo» o <kbd>Ctrl</kbd>+<kbd>0</kbd> regresan a 100 %; <kbd>Ctrl</kbd>+<kbd>=</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd> cambian de 25 en 25 %. La rueda sobre la barra lateral no hace nada. Al cambiar de sección, el zoom vuelve a 100 %.
 

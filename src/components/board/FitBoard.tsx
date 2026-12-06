@@ -48,12 +48,13 @@ function useNarrow(): boolean {
   return narrow;
 }
 
-export function FitBoard({ items, label }: { items: BoardItem[]; label: string }) {
+export function FitBoard({ items, label, maxScale, panelId, labelledBy }: { items: BoardItem[]; label: string; maxScale?: number; panelId?: string; labelledBy?: string }) {
   const { zoom, zoomBy, reset, setViewport } = useZoom();
   const narrow = useNarrow();
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const measureRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const [sizes, setSizes] = useState<Size[] | null>(null);
+  // Tamaños medidos, ligados a las tarjetas que se midieron: al cambiar de hoja no se reutilizan.
+  const [measured, setMeasured] = useState<{ key: string; sizes: Size[] } | null>(null);
   const [area, setArea] = useState<Size>({ w: 0, h: 0 });
   const zoomRef = useRef(zoom);
   useLayoutEffect(() => {
@@ -61,6 +62,7 @@ export function FitBoard({ items, label }: { items: BoardItem[]; label: string }
   }, [zoom]);
 
   const itemsKey = items.map((i) => i.key).join('|');
+  const sizes = measured && measured.key === itemsKey ? measured.sizes : null;
   const phase: BoardPhase = narrow ? 'flow' : sizes && sizes.length === items.length ? 'laid' : 'measure';
 
   const bindViewport = useCallback(
@@ -71,16 +73,10 @@ export function FitBoard({ items, label }: { items: BoardItem[]; label: string }
     [setViewport],
   );
 
-  // Volver a medir si cambian las tarjetas o cuando terminan de cargar las fuentes.
-  const lastKey = useRef(itemsKey);
-  useEffect(() => {
-    if (lastKey.current === itemsKey) return;
-    lastKey.current = itemsKey;
-    setSizes(null);
-  }, [itemsKey]);
+  // Volver a medir cuando terminan de cargar las fuentes (si cambian las tarjetas, la clave ya no coincide).
   useEffect(() => {
     let alive = true;
-    document.fonts?.ready.then(() => alive && setSizes(null));
+    document.fonts?.ready.then(() => alive && setMeasured(null));
     return () => {
       alive = false;
     };
@@ -90,8 +86,8 @@ export function FitBoard({ items, label }: { items: BoardItem[]; label: string }
     if (phase !== 'measure') return;
     const els = measureRefs.current.slice(0, items.length);
     if (els.some((e) => !e)) return;
-    setSizes(els.map((e) => ({ w: Math.ceil(e!.offsetWidth), h: Math.ceil(e!.offsetHeight) })));
-  }, [phase, items.length]);
+    setMeasured({ key: itemsKey, sizes: els.map((e) => ({ w: Math.ceil(e!.offsetWidth), h: Math.ceil(e!.offsetHeight) })) });
+  }, [phase, items.length, itemsKey]);
 
   // Tamaño del área visible.
   useLayoutEffect(() => {
@@ -106,8 +102,8 @@ export function FitBoard({ items, label }: { items: BoardItem[]; label: string }
 
   const layout = useMemo(() => {
     if (phase !== 'laid' || !sizes || area.w <= 0) return null;
-    return bestLayout(sizes, area.w - INSET * 2, area.h - INSET * 2, { gap: GAP });
-  }, [phase, sizes, area.w, area.h]);
+    return bestLayout(sizes, area.w - INSET * 2, area.h - INSET * 2, maxScale ? { gap: GAP, maxScale } : { gap: GAP });
+  }, [phase, sizes, area.w, area.h, maxScale]);
 
   // Rueda = zoom (sin Ctrl); con zoom, desplazamiento lateral del trackpad = mover.
   useEffect(() => {
@@ -175,8 +171,10 @@ export function FitBoard({ items, label }: { items: BoardItem[]; label: string }
           data-phase={phase}
           data-zoomed={zoom > 1 || undefined}
           data-dragging={dragging || undefined}
-          role="region"
-          aria-label={label}
+          id={panelId}
+          role={panelId ? 'tabpanel' : 'region'}
+          aria-label={labelledBy ? undefined : label}
+          aria-labelledby={labelledBy}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}

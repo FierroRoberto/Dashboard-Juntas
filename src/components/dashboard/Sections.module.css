@@ -12,6 +12,33 @@
 
 .pageHeading {
   min-width: 0;
+  flex: none;
+}
+
+/* Con botones de hoja: título, botones y atajos en una sola línea; los atajos ceden su lugar. */
+.pageHeader[data-tabs] {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 28px;
+  container-type: inline-size;
+}
+
+.pageTabs {
+  min-width: 0;
+  flex: 0 1 auto;
+  display: flex;
+  animation: header-in 420ms 60ms var(--ease-out) both;
+}
+
+.pageHeader[data-tabs] .hints {
+  margin-left: auto;
+  padding-bottom: 8px;
+}
+
+@container (max-width: 1240px) {
+  .pageHeader[data-tabs] .hints {
+    display: none;
+  }
 }
 
 .pageTitle {
@@ -235,5 +262,16 @@
     from {
       opacity: 0;
     }
+  }
+}
+
+/* Pantallas angostas: los botones de hoja bajan a su propia línea y se desplazan a lo ancho. */
+@media (max-width: 900px) {
+  .pageHeader[data-tabs] {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .pageTabs {
+    flex: 1 1 100%;
   }
 }

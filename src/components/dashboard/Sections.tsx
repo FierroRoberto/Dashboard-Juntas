@@ -123,9 +123,9 @@ export function UnifiedSection({ view }: { view: UnifiedView }) {
   );
 }
 
-export function PageHeader({ eyebrow, title, soft }: { eyebrow: string; title: string; soft?: string }) {
+export function PageHeader({ eyebrow, title, soft, tabs }: { eyebrow: string; title: string; soft?: string; tabs?: ReactNode }) {
   return (
-    <header className={styles.pageHeader}>
+    <header className={styles.pageHeader} data-tabs={tabs ? '' : undefined}>
       <div className={styles.pageHeading}>
         <p className="eyebrow">{eyebrow}</p>
         <h1 className={styles.pageTitle}>
@@ -133,6 +133,7 @@ export function PageHeader({ eyebrow, title, soft }: { eyebrow: string; title: s
           {soft && <span className={styles.pageSoft}> {soft}</span>}
         </h1>
       </div>
+      {tabs && <div className={styles.pageTabs}>{tabs}</div>}
       <p className={styles.hints} aria-hidden="true">
         <span>
           <kbd>Rueda</kbd> acercar

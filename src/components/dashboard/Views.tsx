@@ -1,9 +1,11 @@
 'use client';
-import { FitBoard } from '@/components/board/FitBoard';
+import { FitBoard, type BoardItem } from '@/components/board/FitBoard';
+import { useZoom } from '@/components/zoom/ZoomContext';
 import { METRICS, SHEETS } from '@/lib/excel/manifest';
 import type { Area, Zone } from '@/lib/excel/view';
 import { useDashboard } from '@/state/store';
 import { PageHeader, SheetSection, UnifiedSection } from './Sections';
+import { ALL, PANEL_ID, SheetTabs, tabId, useSheetChoice } from './SheetTabs';
 
 export function InicioView() {
   const { state } = useDashboard();
@@ -18,30 +20,57 @@ export function InicioView() {
 
 const AREA_TITLE: Record<'ventas' | 'operaciones', string> = { ventas: 'Ventas', operaciones: 'Operaciones' };
 
-/** Ventas u Operaciones: una tabla por métrica con Norte y Centro unidos, todas a la vista. */
-export function UnifiedAreaView({ area }: { area: 'ventas' | 'operaciones' }) {
-  const { state } = useDashboard();
-  const model = state.model!;
-  const items = METRICS.filter((m) => m.area === area).map((m) => ({ key: m.id, node: <UnifiedSection view={model.unified[m.id]} />, stretch: model.unified[m.id].tables.length > 0 }));
+/** Una hoja sola puede crecer más que en el tablero completo: es la razón de los botones. */
+const SINGLE_MAX_SCALE = 1.6;
+
+type TabbedItem = BoardItem & {
+  label: string;
+  /** Tarjetas a mostrar cuando la hoja se elige sola (si no, la misma tarjeta). */
+  solo?: BoardItem[];
+};
+
+/** Encabezado con botones de hoja y el tablero con la hoja elegida (o todas). */
+function TabbedBoard({ area, eyebrow, title, soft, boardLabel, items }: { area: 'ventas' | 'operaciones'; eyebrow: string; title: string; soft?: string; boardLabel: string; items: TabbedItem[] }) {
+  const { reset } = useZoom();
+  const [choice, setChoice] = useSheetChoice(area, items.map((i) => i.key));
+  const shown = choice === ALL ? items : items.filter((i) => i.key === choice).flatMap((i) => i.solo ?? [i]);
+  const change = (id: string) => {
+    if (id === choice) return;
+    reset();
+    setChoice(id);
+  };
   return (
     <>
-      <PageHeader eyebrow={`${AREA_TITLE[area]} · consolidado`} title={AREA_TITLE[area]} soft="Norte y Centro" />
-      <FitBoard label={`${AREA_TITLE[area]}: Norte y Centro`} items={items} />
+      <PageHeader eyebrow={eyebrow} title={title} soft={soft} tabs={<SheetTabs label={`Hojas de ${boardLabel}`} tabs={items.map((i) => ({ id: i.key, label: i.label }))} value={choice} onChange={change} />} />
+      <FitBoard label={boardLabel} items={shown} maxScale={choice === ALL ? undefined : SINGLE_MAX_SCALE} panelId={PANEL_ID} labelledBy={tabId(choice)} />
     </>
   );
 }
 
-/** Hojas de un área y zona, cada una como tarjeta independiente, todas a la vista. */
+/** Ventas u Operaciones: una tabla por métrica con Norte y Centro unidos; un botón por métrica. */
+export function UnifiedAreaView({ area }: { area: 'ventas' | 'operaciones' }) {
+  const { state } = useDashboard();
+  const model = state.model!;
+  const items: TabbedItem[] = METRICS.filter((m) => m.area === area).map((m) => {
+    const u = model.unified[m.id];
+    // Las métricas unidas lado a lado (Estabilidad) o con capturas (TD) quedan muy anchas: solas,
+    // se muestran Norte y Centro como dos tarjetas para que el tablero las apile y crezcan.
+    const split = m.join === 'horizontal' || m.join === 'images';
+    const solo = split ? [m.norte, m.centro].map((id) => ({ key: id, node: <SheetSection view={model.sheets[id]} />, stretch: model.sheets[id].tables.length > 0 })) : undefined;
+    return { key: m.id, label: m.title, node: <UnifiedSection view={u} />, stretch: u.tables.length > 0, solo };
+  });
+  return <TabbedBoard area={area} eyebrow={`${AREA_TITLE[area]} · consolidado`} title={AREA_TITLE[area]} soft="Norte y Centro" boardLabel={`${AREA_TITLE[area]}: Norte y Centro`} items={items} />;
+}
+
+/** Hojas de un área y zona; un botón por hoja. */
 export function ZoneView({ area, zone }: { area: Exclude<Area, 'tablero'>; zone: Exclude<Zone, 'general'> }) {
   const { state } = useDashboard();
   const model = state.model!;
   const zoneTitle = zone === 'norte' ? 'Norte' : 'Centro';
-  const ids = METRICS.filter((m) => m.area === area).map((m) => m[zone]);
-  const items = ids.map((id) => SHEETS.find((s) => s.id === id)!).map((s) => ({ key: s.id, node: <SheetSection view={model.sheets[s.id]} />, stretch: model.sheets[s.id].tables.length > 0 }));
-  return (
-    <>
-      <PageHeader eyebrow={`${AREA_TITLE[area]} · zona ${zoneTitle}`} title={`${AREA_TITLE[area]} ${zoneTitle}`} />
-      <FitBoard label={`${AREA_TITLE[area]} ${zoneTitle}`} items={items} />
-    </>
-  );
+  // La clave es la métrica (no la hoja), para recordar la misma hoja al cambiar de zona o al consolidado.
+  const items = METRICS.filter((m) => m.area === area).map((m) => {
+    const s = SHEETS.find((x) => x.id === m[zone])!;
+    return { key: m.id, label: m.title, node: <SheetSection view={model.sheets[s.id]} />, stretch: model.sheets[s.id].tables.length > 0 };
+  });
+  return <TabbedBoard area={area} eyebrow={`${AREA_TITLE[area]} · zona ${zoneTitle}`} title={`${AREA_TITLE[area]} ${zoneTitle}`} boardLabel={`${AREA_TITLE[area]} ${zoneTitle}`} items={items} />;
 }
