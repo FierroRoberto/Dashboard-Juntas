@@ -61,6 +61,31 @@ describe('reglas de Ventas consolidado', () => {
     expect(out.rows.map((r) => r.cells.map((c) => c?.text))).toEqual(table.rows.map((r) => r.cells.map((c) => c?.text)));
     expect(table.rows[1]!.cells[1]!.override).toBeUndefined();
   });
+
+  it('sin métrica no centra columnas; con «efectividad» centra Región y Cedis (Total incluido)', () => {
+    expect(at(1, 0).override?.hAlign).toBeUndefined();
+    const ef = ventasConsolidadoRules(table, 'efectividad');
+    const cell = (r: number, c: number) => ef.rows[r]!.cells[c]!;
+    [1, 3, 4].forEach((r) => {
+      expect(cell(r, 0).override?.hAlign).toBe('center');
+      expect(cell(r, 1).override?.hAlign).toBe('center');
+    });
+    expect(cell(3, 0).override?.fill).toBe(TONES.header.fill);
+    expect(cell(1, 3).override?.hAlign).toBeUndefined();
+  });
+
+  it('DN centra los encabezados unidos que empiezan con «% Cub Cuota» y «% Cub Ctes»', () => {
+    const dn: TableView = {
+      id: 'dn',
+      cols: [60, 60, 60, 60],
+      rows: [
+        { cells: [head('Región'), head('CEDIS'), head('  % Cub Cuota\nVenta'), head('% Cub Ctes\nCtes')] },
+        { cells: [cell('Norte'), cell('Torreón'), cell('118%'), cell('103%')] },
+      ],
+    };
+    const out2 = ventasConsolidadoRules(dn, 'dn');
+    expect(out2.rows[1]!.cells.map((c) => c!.override?.hAlign)).toEqual(['center', undefined, 'center', 'center']);
+  });
 });
 
 describe.skipIf(!HAS_FIXTURE)('reglas con el Excel real', () => {
@@ -77,5 +102,26 @@ describe.skipIf(!HAS_FIXTURE)('reglas con el Excel real', () => {
     const money = t.rows.flatMap((row) => row.cells).filter((c): c is TCell => !!c && c.numeric && c.text.includes('$'));
     expect(money.length).toBeGreaterThan(20);
     money.forEach((c) => expect(c.override?.hAlign).toBe('center'));
+  });
+
+  it('Efectividad, DN y Familias: todas las celdas de las columnas pedidas quedan centradas', async () => {
+    const { processWorkbook } = await import('@/lib/excel/pipeline');
+    const r = await processWorkbook(fixtureBuffer(), 'x.xlsx', 'xlsx');
+    if (!r.ok) throw new Error('no se pudo leer');
+    const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const check = (metric: 'efectividad' | 'dn' | 'familias', wanted: ((t: string) => boolean)[]) => {
+      const t = ventasConsolidadoRules(r.model.unified[metric].tables[0]!, metric);
+      const header = t.rows[0]!.cells;
+      const cols = header.map((c, i) => (c && wanted.some((w) => w(norm(c.text))) ? i : -1)).filter((i) => i >= 0);
+      expect(cols.length).toBe(wanted.length);
+      for (const ci of cols) {
+        const cells = t.rows.slice(1).map((row) => row.cells[ci]).filter((c): c is TCell => !!c && c.text.trim() !== '' && norm(c.text) !== norm(header[ci]!.text));
+        expect(cells.length).toBeGreaterThan(0);
+        cells.forEach((c) => expect(c.override?.hAlign, `${metric} «${header[ci]!.text}»: ${c.text}`).toBe('center'));
+      }
+    };
+    check('efectividad', [(t) => t === 'region', (t) => t === 'cedis', (t) => t === 'efectividad']);
+    check('dn', [(t) => t === 'region', (t) => t.startsWith('% cub cuota'), (t) => t.startsWith('% cub ctes')]);
+    check('familias', [(t) => t === 'cedis']);
   });
 });

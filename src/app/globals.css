@@ -40,6 +40,9 @@
   /* Rojo intenso para bordes de interacción (tabla bajo el cursor, abierta o enfocada). */
   --red-vivid: #e10e1a;
   --red-glint: #ff8f95;
+  /* Borde de tabla al pasar el mouse: rojo intenso aclarado 15 % hacia blanco (#e10e1a → #e6323c). */
+  --ring-red: #e6323c;
+  --ring-glint: #ff9ea3;
 
   /* 268 px − 15 % */
   --sidebar-w: 228px;

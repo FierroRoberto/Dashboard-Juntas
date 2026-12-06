@@ -7,6 +7,8 @@
  *  3. Celda que contiene la palabra «Total»: azul marino con letra blanca, como los encabezados
  *     (solo esa celda, no toda la fila). Tiene prioridad sobre las reglas 1 y 4.
  *  4. Columna «Región»: fondo gris.
+ *  5. Columnas centradas por métrica (CENTERED): Efectividad (Región, Cedis, Efectividad),
+ *     DN (Región, % Cub Cuota, % Cub Ctes) y Familias (Cedis). Incluye sus celdas «Total».
  */
 import { TONES, standardize } from './palette';
 import type { TCell, TableView } from './view';
@@ -21,25 +23,42 @@ const norm = (t: string): string =>
   t
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
+    .replace(/\s+/g, ' ')
     .trim()
     .toLowerCase();
 
 const TOTAL = /\btotal\b/i;
 const BLACK = '#000000';
 
-/** Columnas (posición en la cuadrícula) cuyo encabezado se llama exactamente `name`. */
-function columnsNamed(table: TableView, name: string): { col: number; headerRow: number }[] {
+/** Columnas (posición en la cuadrícula) cuyo encabezado cumple `match` (por omisión, se llama exactamente `name`). */
+function columnsNamed(table: TableView, name: string, match: (t: string) => boolean = (t) => t === name): { col: number; headerRow: number }[] {
   const found: { col: number; headerRow: number }[] = [];
   table.rows.forEach((row, ri) =>
     row.cells.forEach((c, ci) => {
-      if (c && norm(c.text) === name && standardize(c.style).family === 'header') found.push({ col: ci, headerRow: ri });
+      if (c && match(norm(c.text)) && standardize(c.style).family === 'header') found.push({ col: ci, headerRow: ri });
     }),
   );
   return found;
 }
 
-export function ventasConsolidadoRules(table: TableView): TableView {
+/**
+ * Columnas que se centran en cada métrica de Ventas consolidado. En DN el encabezado unido trae
+ * los dos nombres (Norte «% Cub Cuota» y Centro «Venta»), por eso se busca por el comienzo.
+ */
+const CENTERED: Record<string, ((t: string) => boolean)[]> = {
+  efectividad: [(t) => t === 'region', (t) => t === 'cedis', (t) => t === 'efectividad'],
+  dn: [(t) => t === 'region', (t) => t.startsWith('% cub cuota'), (t) => t.startsWith('% cub ctes')],
+  familias: [(t) => t === 'cedis'],
+};
+
+export function ventasConsolidadoRules(table: TableView, metric?: string): TableView {
   const gray = new Map<string, CellOverride>();
+  const centered = new Set<string>();
+  for (const match of CENTERED[metric ?? ''] ?? []) {
+    for (const { col, headerRow } of columnsNamed(table, '', match)) {
+      for (let ri = headerRow + 1; ri < table.rows.length; ri++) centered.add(`${ri}:${col}`);
+    }
+  }
   const mark = (name: string, override: CellOverride) => {
     for (const { col, headerRow } of columnsNamed(table, name)) {
       for (let ri = headerRow + 1; ri < table.rows.length; ri++) {
@@ -60,7 +79,7 @@ export function ventasConsolidadoRules(table: TableView): TableView {
       if (!c) return c;
       let override: CellOverride | undefined = gray.get(`${ri}:${ci}`);
       if (TOTAL.test(c.text)) override = { fill: TONES.header.fill, color: TONES.header.text };
-      if (c.numeric && c.text.includes('$')) override = { ...override, hAlign: 'center' };
+      if ((c.numeric && c.text.includes('$')) || centered.has(`${ri}:${ci}`)) override = { ...override, hAlign: 'center' };
       return override ? { ...c, override } : c;
     }),
   }));

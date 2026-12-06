@@ -104,6 +104,21 @@
   height: 100%;
 }
 
+/*
+ * Tablero General: letra 2 px más grande (12.5 → 14.5 px). Es tan ancho que el tablero lo escala
+ * para caber; las celdas más compactas compensan el ancho extra y la letra crece de verdad en
+ * pantalla (≈ 6 → 7.3 px a 1440 px). Al acomodarse, las celdas se estiran y recuperan aire.
+ */
+.card[data-large] {
+  --t-size: 14.5px;
+  --t-pad-y: 3px;
+  --t-pad-x: 4px;
+}
+
+.card[data-large] table {
+  line-height: 1.15;
+}
+
 .cardHeader {
   display: flex;
   align-items: flex-start;

@@ -53,10 +53,10 @@ function Images({ images, label }: { images: ImageView[]; label: string }) {
   );
 }
 
-function Card({ title, meta, chip, id, bare, eyebrow, children }: { eyebrow: string; title: string; meta?: string; chip?: ReactNode; id: string; bare?: boolean; children: ReactNode }) {
+function Card({ title, meta, chip, id, bare, eyebrow, large, children }: { eyebrow: string; title: string; meta?: string; chip?: ReactNode; id: string; bare?: boolean; large?: boolean; children: ReactNode }) {
   const phase = useBoardPhase();
   return (
-    <section className={`card ${styles.card}`} data-phase={phase} aria-labelledby={bare ? undefined : `${id}-title`} aria-label={bare ? title : undefined}>
+    <section className={`card ${styles.card}`} data-phase={phase} data-large={large || undefined} aria-labelledby={bare ? undefined : `${id}-title`} aria-label={bare ? title : undefined}>
       {!bare && (
         <header className={styles.cardHeader}>
           <div className={styles.cardHeading}>
@@ -104,7 +104,7 @@ export function SheetSection({ view, bare = false }: { view: SheetView; bare?: b
   const comments = view.comments ? [view.comments] : [];
   const eyebrow = view.zone === 'general' ? AREA[view.area]! : `${AREA[view.area]} · ${ZONE[view.zone]}`;
   return (
-    <Card id={view.id} bare={bare} eyebrow={eyebrow} title={spec.displayName} meta={view.name !== spec.displayName ? `Hoja “${view.name}”` : undefined} chip={<CommentsButton comments={comments} title={spec.displayName} />}>
+    <Card id={view.id} bare={bare} large={view.id === 'tablero'} eyebrow={eyebrow} title={spec.displayName} meta={view.name !== spec.displayName ? `Hoja “${view.name}”` : undefined} chip={<CommentsButton comments={comments} title={spec.displayName} />}>
       <Tables tables={view.tables} images={view.images} comments={comments} label={view.name} />
     </Card>
   );
@@ -114,8 +114,8 @@ export function SheetSection({ view, bare = false }: { view: SheetView; bare?: b
 export function UnifiedSection({ view }: { view: UnifiedView }) {
   const { state } = useDashboard();
   const names = view.sources.map((s) => state.model?.sheets[s].name ?? SPEC_BY_ID[s].displayName);
-  // Reglas de presentación propias de Ventas consolidado (Cedis y Región en gris, Total en azul marino, moneda centrada).
-  const tables = useMemo(() => (view.area === 'ventas' ? view.tables.map(ventasConsolidadoRules) : view.tables), [view]);
+  // Reglas de presentación propias de Ventas consolidado (Cedis y Región en gris, Total en azul marino, moneda y columnas por métrica centradas).
+  const tables = useMemo(() => (view.area === 'ventas' ? view.tables.map((t) => ventasConsolidadoRules(t, view.metric)) : view.tables), [view]);
   return (
     <Card id={`u-${view.metric}`} eyebrow={`${AREA[view.area]} · Norte y Centro`} title={view.title} meta={names.join(' · ')} chip={<CommentsButton comments={view.comments} title={view.title} />}>
       <Tables tables={tables} images={view.images} comments={view.comments} label={view.title} />
