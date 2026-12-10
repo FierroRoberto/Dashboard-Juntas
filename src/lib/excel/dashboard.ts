@@ -1,6 +1,7 @@
 /**
  * Arma el modelo de presentación completo a partir del libro ya validado.
  */
+import { findInlineComments, forceHeaderRow, dropTrailingUntitled, showMetaColumns } from './adjust';
 import { detectBlocks } from './blocks';
 import { evaluateConditionalFormats } from './cf';
 import { METRICS, SHEETS, SPEC_BY_ID } from './manifest';
@@ -20,19 +21,29 @@ export function hashBytes(bytes: Uint8Array): string {
   return `${(h >>> 0).toString(16).padStart(8, '0')}-${bytes.length}`;
 }
 
-export function buildSheetView(id: SheetId, sheet: SheetModel): SheetView {
+export function buildSheetView(id: SheetId, source: SheetModel): SheetView {
   const spec = SPEC_BY_ID[id];
+  // Tablero General: «Meta» siempre visible, aunque el Excel la traiga oculta.
+  const sheet = id === 'tablero' ? showMetaColumns(source) : source;
   const cf = evaluateConditionalFormats(sheet);
   const blocks = detectBlocks(sheet);
-  const tables = blocks
-    .filter((b) => b.kind === 'main')
-    .map((b, i) => blockToTable(sheet, b.range, cf, { id: `${id}-t${i}`, captionize: id !== 'tablero' }));
-
   const commentsBlock = blocks.find((b) => b.kind === 'comments');
+  // Sin tabla de comentarios propia: «problema / plan de accion» escritos junto a la tabla.
+  const inline = commentsBlock ? undefined : findInlineComments(sheet, blocks);
+
+  const tables = blocks
+    .filter((b) => b.kind === 'main' && !inline?.consumed.has(b))
+    .map((b, i) => {
+      const t = blockToTable(sheet, b.range, cf, { id: `${id}-t${i}`, captionize: id !== 'tablero' });
+      return id === 'tablero' ? t : forceHeaderRow(dropTrailingUntitled(t, spec.anchors), spec.anchors);
+    });
+
   const comments: CommentsView | null = commentsBlock
     ? { sheetId: id, sheetName: sheet.name, table: blockToTable(sheet, commentsBlock.range, cf, { id: `${id}-comments`, includeHiddenCols: true }) }
-    : null;
-  if (!commentsBlock) console.info(`[comentarios] La hoja "${sheet.name}" no tiene tabla de comentarios completa; no se mostrará panel.`);
+    : inline
+      ? { sheetId: id, sheetName: sheet.name, table: blockToTable(inline.sheet, inline.range, new Map(), { id: `${id}-comments` }) }
+      : null;
+  if (!comments) console.info(`[comentarios] La hoja "${sheet.name}" no tiene tabla de comentarios completa; no se mostrará panel.`);
 
   const images: ImageView[] =
     spec.content === 'images'

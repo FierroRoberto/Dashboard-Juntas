@@ -30,14 +30,18 @@ export function validateFile(fileName: string, size: number, head: Uint8Array): 
   return { format };
 }
 
-/** ¿Alguna fila de alguna tabla principal visible contiene todas las anclas? */
+/**
+ * ¿Alguna fila visible de alguna tabla principal contiene todas las anclas? Las columnas ocultas
+ * cuentan: en el Tablero de Noviembre vienen ocultas todas las columnas «Meta» y la tabla sigue ahí
+ * (al dibujarse se ocultan igual que en Excel).
+ */
 export function hasMainTable(sheet: SheetModel, anchors: string[]): boolean {
   const { rowVisible } = visibility(sheet);
   for (const block of detectBlocks(sheet)) {
     if (block.kind !== 'main') continue;
     for (let r = block.range.s.r; r <= block.range.e.r; r++) {
       if (!rowVisible(r)) continue;
-      const labels = [...rowLabels(sheet, block.range, r, true).values()];
+      const labels = [...rowLabels(sheet, block.range, r).values()];
       if (anchors.every((a) => labels.some((l) => labelMatches(l, a)))) return true;
     }
   }
