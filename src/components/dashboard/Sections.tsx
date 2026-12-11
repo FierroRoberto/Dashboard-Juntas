@@ -74,7 +74,7 @@ function Card({ title, meta, chip, id, bare, eyebrow, large, children }: { eyebr
   );
 }
 
-function Tables({ tables, images, comments, label }: { tables: TableView[]; images: ImageView[]; comments: CommentsView[]; label: string }) {
+function Tables({ tables, images, comments, label, missing }: { tables: TableView[]; images: ImageView[]; comments: CommentsView[]; label: string; missing?: boolean }) {
   const phase = useBoardPhase();
   const laid = phase === 'laid';
   return (
@@ -93,7 +93,7 @@ function Tables({ tables, images, comments, label }: { tables: TableView[]; imag
           <Images images={images} label={label} />
         </CommentTarget>
       )}
-      {!tables.length && !images.length && <p className={styles.empty}>Esta hoja no tiene tablas visibles.</p>}
+      {!tables.length && !images.length && <p className={styles.empty}>{missing ? 'Esta hoja no viene en este archivo.' : 'Esta hoja no tiene tablas visibles.'}</p>}
     </>
   );
 }
@@ -105,7 +105,7 @@ export function SheetSection({ view, bare = false }: { view: SheetView; bare?: b
   const eyebrow = view.zone === 'general' ? AREA[view.area]! : `${AREA[view.area]} · ${ZONE[view.zone]}`;
   return (
     <Card id={view.id} bare={bare} large={view.id === 'tablero'} eyebrow={eyebrow} title={spec.displayName} meta={view.name !== spec.displayName ? `Hoja “${view.name}”` : undefined} chip={<CommentsButton comments={comments} title={spec.displayName} />}>
-      <Tables tables={view.tables} images={view.images} comments={comments} label={view.name} />
+      <Tables tables={view.tables} images={view.images} comments={comments} label={view.name} missing={view.missing} />
     </Card>
   );
 }
@@ -118,7 +118,7 @@ export function UnifiedSection({ view }: { view: UnifiedView }) {
   const tables = useMemo(() => (view.area === 'ventas' ? view.tables.map((t) => ventasConsolidadoRules(t, view.metric)) : view.tables), [view]);
   return (
     <Card id={`u-${view.metric}`} eyebrow={`${AREA[view.area]} · Norte y Centro`} title={view.title} meta={names.join(' · ')} chip={<CommentsButton comments={view.comments} title={view.title} />}>
-      <Tables tables={tables} images={view.images} comments={view.comments} label={view.title} />
+      <Tables tables={tables} images={view.images} comments={view.comments} label={view.title} missing={view.missing} />
     </Card>
   );
 }

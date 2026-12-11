@@ -1,7 +1,7 @@
 /**
  * Arma el modelo de presentación completo a partir del libro ya validado.
  */
-import { findInlineComments, forceHeaderRow, dropTrailingUntitled, showMetaColumns } from './adjust';
+import { findInlineComments, fixRhTable, forceHeaderRow, dropTrailingUntitled, showMetaColumns, withRegionColumn } from './adjust';
 import { detectBlocks } from './blocks';
 import { evaluateConditionalFormats } from './cf';
 import { METRICS, SHEETS, SPEC_BY_ID } from './manifest';
@@ -35,7 +35,10 @@ export function buildSheetView(id: SheetId, source: SheetModel): SheetView {
     .filter((b) => b.kind === 'main' && !inline?.consumed.has(b))
     .map((b, i) => {
       const t = blockToTable(sheet, b.range, cf, { id: `${id}-t${i}`, captionize: id !== 'tablero' });
-      return id === 'tablero' ? t : forceHeaderRow(dropTrailingUntitled(t, spec.anchors), spec.anchors);
+      if (id === 'tablero') return t;
+      const rh = spec.metric === 'rhVentas' || spec.metric === 'rhOperaciones';
+      const fixed = rh && spec.zone !== 'general' ? fixRhTable(t, spec.anchors, spec.zone) : t;
+      return forceHeaderRow(dropTrailingUntitled(fixed, spec.anchors), spec.anchors);
     });
 
   const comments: CommentsView | null = commentsBlock
@@ -57,11 +60,27 @@ export function buildSheetView(id: SheetId, source: SheetModel): SheetView {
   return view;
 }
 
+/** Hoja opcional que no viene en el archivo (RH en archivos anteriores a Noviembre). */
+function missingSheetView(id: SheetId): SheetView {
+  const spec = SPEC_BY_ID[id];
+  const view: SheetView = { id, name: spec.displayName, area: spec.area, zone: spec.zone, tables: [], images: [], comments: null, missing: true };
+  if (spec.metric) view.metric = spec.metric;
+  return view;
+}
+
 export function buildUnifiedView(metric: (typeof METRICS)[number], sheets: Record<SheetId, SheetView>): UnifiedView {
-  const n = sheets[metric.norte];
-  const c = sheets[metric.centro];
+  let n = sheets[metric.norte];
+  let c = sheets[metric.centro];
   const comments = [n.comments, c.comments].filter((x): x is CommentsView => x !== null);
-  const base = { metric: metric.id, title: metric.title, area: metric.area, sources: [metric.norte, metric.centro], comments };
+  const base = { metric: metric.id, title: metric.heading ?? metric.title, area: metric.area, sources: [metric.norte, metric.centro], comments };
+  if (n.missing && c.missing) return { ...base, tables: [], images: [], missing: true };
+
+  // RH: la hoja no trae Región; se agrega para distinguir Norte y Centro en la tabla unida.
+  if (metric.id === 'rhVentas' || metric.id === 'rhOperaciones') {
+    const anchors = SPEC_BY_ID[metric.norte].anchors;
+    n = { ...n, tables: n.tables.map((t, i) => (i === 0 ? withRegionColumn(t, anchors, 'Norte') : t)) };
+    c = { ...c, tables: c.tables.map((t, i) => (i === 0 ? withRegionColumn(t, anchors, 'Centro') : t)) };
+  }
 
   if (metric.join === 'images') return { ...base, tables: [], images: dedupeImages(n.images, c.images) };
 
@@ -84,9 +103,12 @@ export function buildUnifiedView(metric: (typeof METRICS)[number], sheets: Recor
   return { ...base, tables: [...joined, ...extraTables], images: [] };
 }
 
-export function buildDashboard(matches: Record<SheetId, SheetModel>, fileName: string, format: WorkbookFormat): DashboardModel {
+export function buildDashboard(matches: Partial<Record<SheetId, SheetModel>>, fileName: string, format: WorkbookFormat): DashboardModel {
   const sheets = {} as Record<SheetId, SheetView>;
-  for (const spec of SHEETS) sheets[spec.id] = buildSheetView(spec.id, matches[spec.id]);
+  for (const spec of SHEETS) {
+    const sheet = matches[spec.id];
+    sheets[spec.id] = sheet ? buildSheetView(spec.id, sheet) : missingSheetView(spec.id);
+  }
   const unified = {} as Record<MetricId, UnifiedView>;
   for (const metric of METRICS) unified[metric.id] = buildUnifiedView(metric, sheets);
   return { fileName, format, sheets, unified };

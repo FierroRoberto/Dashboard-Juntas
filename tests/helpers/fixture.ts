@@ -30,3 +30,12 @@ export function novBuffer(): ArrayBuffer {
   const b = readFileSync(NOV_PATH);
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 }
+
+/** Noviembre con las 4 hojas de RH (RH Ventas/Operaciones Norte/Centro). */
+export const RH_PATH = fileURLToPath(new URL('../fixtures/Indicadores_Regionales_Noviembre_RH.xlsx', import.meta.url));
+export const HAS_RH = existsSync(RH_PATH);
+
+export function rhBuffer(): ArrayBuffer {
+  const b = readFileSync(RH_PATH);
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+}

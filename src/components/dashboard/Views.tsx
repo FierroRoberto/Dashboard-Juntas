@@ -27,13 +27,15 @@ type TabbedItem = BoardItem & {
   label: string;
   /** Tarjetas a mostrar cuando la hoja se elige sola (si no, la misma tarjeta). */
   solo?: BoardItem[];
+  /** La hoja no viene en el archivo (RH en archivos anteriores): no ocupa lugar en «Todas». */
+  missing?: boolean;
 };
 
 /** Encabezado con botones de hoja y el tablero con la hoja elegida (o todas). */
 function TabbedBoard({ area, eyebrow, title, soft, boardLabel, items }: { area: 'ventas' | 'operaciones'; eyebrow: string; title: string; soft?: string; boardLabel: string; items: TabbedItem[] }) {
   const { reset } = useZoom();
   const [choice, setChoice] = useSheetChoice(area, items.map((i) => i.key));
-  const shown = choice === ALL ? items : items.filter((i) => i.key === choice).flatMap((i) => i.solo ?? [i]);
+  const shown = choice === ALL ? items.filter((i) => !i.missing) : items.filter((i) => i.key === choice).flatMap((i) => i.solo ?? [i]);
   const change = (id: string) => {
     if (id === choice) return;
     reset();
@@ -57,7 +59,7 @@ export function UnifiedAreaView({ area }: { area: 'ventas' | 'operaciones' }) {
     // se muestran Norte y Centro como dos tarjetas para que el tablero las apile y crezcan.
     const split = m.join === 'horizontal' || m.join === 'images';
     const solo = split ? [m.norte, m.centro].map((id) => ({ key: id, node: <SheetSection view={model.sheets[id]} />, stretch: model.sheets[id].tables.length > 0 })) : undefined;
-    return { key: m.id, label: m.title, node: <UnifiedSection view={u} />, stretch: u.tables.length > 0, solo };
+    return { key: m.id, label: m.title, node: <UnifiedSection view={u} />, stretch: u.tables.length > 0, solo, missing: u.missing };
   });
   return <TabbedBoard area={area} eyebrow={`${AREA_TITLE[area]} · consolidado`} title={AREA_TITLE[area]} soft="Norte y Centro" boardLabel={`${AREA_TITLE[area]}: Norte y Centro`} items={items} />;
 }
@@ -70,7 +72,7 @@ export function ZoneView({ area, zone }: { area: Exclude<Area, 'tablero'>; zone:
   // La clave es la métrica (no la hoja), para recordar la misma hoja al cambiar de zona o al consolidado.
   const items = METRICS.filter((m) => m.area === area).map((m) => {
     const s = SHEETS.find((x) => x.id === m[zone])!;
-    return { key: m.id, label: m.title, node: <SheetSection view={model.sheets[s.id]} />, stretch: model.sheets[s.id].tables.length > 0 };
+    return { key: m.id, label: m.title, node: <SheetSection view={model.sheets[s.id]} />, stretch: model.sheets[s.id].tables.length > 0, missing: model.sheets[s.id].missing };
   });
   return <TabbedBoard area={area} eyebrow={`${AREA_TITLE[area]} · zona ${zoneTitle}`} title={`${AREA_TITLE[area]} ${zoneTitle}`} boardLabel={`${AREA_TITLE[area]} ${zoneTitle}`} items={items} />;
 }

@@ -59,7 +59,7 @@ describe.skipIf(!HAS_FIXTURE)('validateWorkbook con el archivo real', () => {
   it('el archivo de ejemplo es válido (aunque el Tablero no tenga comentarios)', async () => {
     const r = validateWorkbook(await loadFixture());
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.matches.tablero.name).toBe('Tablero_General');
+    if (r.ok) expect(r.matches.tablero!.name).toBe('Tablero_General');
   });
 
   it('la primera hoja es el Tablero aunque se llame distinto', async () => {

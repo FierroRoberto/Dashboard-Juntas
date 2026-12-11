@@ -62,7 +62,7 @@ function checkContent(sheet: SheetModel, spec: SheetSpec): AppError | undefined 
 }
 
 export type ValidationResult =
-  | { ok: true; matches: Record<SheetId, SheetModel> }
+  | { ok: true; matches: Partial<Record<SheetId, SheetModel>> }
   | { ok: false; errors: AppError[] };
 
 export function validateWorkbook(wb: WorkbookModel): ValidationResult {
@@ -79,6 +79,7 @@ export function validateWorkbook(wb: WorkbookModel): ValidationResult {
     if (spec.id === 'tablero') continue;
     const sheet = rest.find((s) => !used.has(s) && nameMatches(s.name, spec));
     if (!sheet) {
+      if (spec.optional) continue; // RH: los archivos anteriores no la traen
       errors.push(appError('MISSING_SHEET', messages.missingSheet(spec.displayName), `hojas del archivo: ${wb.sheets.map((s) => s.name).join(' | ')}`));
       continue;
     }
@@ -93,5 +94,5 @@ export function validateWorkbook(wb: WorkbookModel): ValidationResult {
     if (err) errors.push(err);
   }
 
-  return errors.length ? { ok: false, errors } : { ok: true, matches: matches as Record<SheetId, SheetModel> };
+  return errors.length ? { ok: false, errors } : { ok: true, matches };
 }

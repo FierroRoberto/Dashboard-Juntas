@@ -55,9 +55,11 @@ export type SheetId =
   | 'efectividadNorte' | 'efectividadCentro'
   | 'dnNorte' | 'dnCentro'
   | 'carteraNorte' | 'carteraCentro'
-  | 'familiasNorte' | 'familiasCentro';
+  | 'familiasNorte' | 'familiasCentro'
+  | 'rhVentasNorte' | 'rhVentasCentro'
+  | 'rhOperacionesNorte' | 'rhOperacionesCentro';
 
-export type MetricId = 'cubrimiento' | 'efectividad' | 'dn' | 'cartera' | 'familias' | 'td' | 'validador' | 'estabilidad';
+export type MetricId = 'cubrimiento' | 'efectividad' | 'dn' | 'cartera' | 'familias' | 'rhVentas' | 'td' | 'validador' | 'estabilidad' | 'rhOperaciones';
 export type Zone = 'norte' | 'centro' | 'general';
 export type Area = 'ventas' | 'operaciones' | 'tablero';
 
@@ -77,6 +79,8 @@ export interface SheetView {
   tables: TableView[];
   images: ImageView[];
   comments: CommentsView | null;
+  /** Hoja opcional (RH) que no viene en el archivo. */
+  missing?: boolean;
 }
 
 export interface UnifiedView {
@@ -88,6 +92,8 @@ export interface UnifiedView {
   images: ImageView[];
   /** Comentarios de las hojas que forman la vista (solo las que tienen tabla válida). */
   comments: CommentsView[];
+  /** Ninguna de sus hojas viene en el archivo (RH en archivos anteriores). */
+  missing?: boolean;
 }
 
 export interface DashboardModel {

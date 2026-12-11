@@ -144,3 +144,52 @@ export function dropTrailingUntitled(table: TableView, anchors: string[]): Table
     })),
   };
 }
+
+/**
+ * Hojas de RH: la columna de Cedis viene sin título (se titula «Cedis») y en las hojas Norte la
+ * fila de total dice «Centro Total» (error de captura en el Excel): se corrige a «Norte Total».
+ */
+export function fixRhTable(table: TableView, anchors: string[], zone: 'norte' | 'centro'): TableView {
+  const at = anchorRowIndex(table, anchors);
+  return {
+    ...table,
+    rows: table.rows.map((row, ri) => ({
+      ...row,
+      cells: row.cells.map((c, ci) => {
+        if (!c) return c;
+        if (ri === at && ci === 0 && !c.text.trim()) return { ...c, text: 'Cedis' };
+        if (zone === 'norte' && ri > at && normalizeLabel(c.text) === 'centro total') return { ...c, text: c.text.replace(/centro/i, 'Norte') };
+        return c;
+      }),
+    })),
+  };
+}
+
+/**
+ * Antepone la columna «Región» (como Efectividad) para el consolidado: la región abarca sus filas
+ * de Cedis y la fila «… Total» ocupa Región y Cedis.
+ */
+export function withRegionColumn(table: TableView, anchors: string[], region: string): TableView {
+  const at = anchorRowIndex(table, anchors);
+  if (at < 0) return table;
+  const isTotal = (ri: number) => /\btotal\b/i.test(table.rows[ri]?.cells[0]?.text ?? '');
+  const body = table.rows.map((_, ri) => ri).filter((ri) => ri > at && !isTotal(ri));
+  const first = body[0];
+  const headerCell = table.rows[at]!.cells[0];
+  const labelStyle = (first !== undefined && table.rows[first]!.cells[0]?.style) || {};
+  const cell = (text: string, style: TCell['style'], extra: Partial<TCell> = {}): TCell => ({ text, style, rowSpan: 1, colSpan: 1, numeric: false, ref: '', ...extra });
+  return {
+    ...table,
+    cols: [Math.max(10, table.cols[0] ?? 10), ...table.cols],
+    rows: table.rows.map((row, ri) => {
+      if (ri < at) return { ...row, cells: [cell('', headerCell?.style ?? {}), ...row.cells] };
+      if (ri === at) return { ...row, cells: [cell('Región', headerCell?.style ?? {}), ...row.cells] };
+      if (isTotal(ri)) {
+        const [label, ...rest] = row.cells;
+        return { ...row, cells: [label ? { ...label, colSpan: label.colSpan + 1 } : cell('', {}), null, ...rest] };
+      }
+      if (ri === first) return { ...row, cells: [cell(region, labelStyle, { rowSpan: body.length }), ...row.cells] };
+      return { ...row, cells: [null, ...row.cells] };
+    }),
+  };
+}
