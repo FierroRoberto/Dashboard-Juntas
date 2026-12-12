@@ -95,7 +95,7 @@ src/
       cf.ts                Evaluador de formato condicional (semáforo del Tablero)
       format.ts            Texto con formato de Excel (SSF), meses en español
       table.ts             Bloque de hoja → tabla visible (combinadas, ocultos, estilos)
-      manifest.ts          Las 21 hojas (4 de RH opcionales): nombres aceptados, anclas y métricas
+      manifest.ts          Las 21 hojas (RH y Estabilidad opcionales): nombres aceptados, anclas y métricas
       validate.ts          Validación de archivo y libro (mensajes en español)
       unify.ts             Unión Norte + Centro (vertical, horizontal, imágenes)
       dashboard.ts         Modelo de presentación completo
@@ -111,7 +111,7 @@ Más detalle en [docs/arquitectura.md](docs/arquitectura.md) y [docs/decisiones.
 
 ## Validación del archivo
 
-Antes de mostrar nada se comprueba: extensión `.xlsx`/`.xlsb`, tamaño (máx. 25 MB), que el contenido sea realmente un Excel (y no esté cifrado), las 17 hojas obligatorias por nombre (las 4 de RH son opcionales) y que cada hoja tenga su tabla principal (en TD, sus imágenes). Los mensajes dicen exactamente qué falta, por ejemplo:
+Antes de mostrar nada se comprueba: extensión `.xlsx`/`.xlsb`, tamaño (máx. 25 MB), que el contenido sea realmente un Excel (y no esté cifrado), las 15 hojas obligatorias por nombre (las 4 de RH y las 2 de Estabilidad son opcionales) y que cada hoja tenga su tabla principal (en TD, sus imágenes). Los mensajes dicen exactamente qué falta, por ejemplo:
 
 - "El archivo no es válido: no se encontró la hoja 'Cartera Norte'."
 - "El archivo no es válido: la hoja 'DN Centro' no contiene la tabla principal."

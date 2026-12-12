@@ -27,15 +27,16 @@ type TabbedItem = BoardItem & {
   label: string;
   /** Tarjetas a mostrar cuando la hoja se elige sola (si no, la misma tarjeta). */
   solo?: BoardItem[];
-  /** La hoja no viene en el archivo (RH en archivos anteriores): no ocupa lugar en «Todas». */
+  /** La hoja no viene en el archivo (RH en archivos anteriores, Estabilidad en Noviembre_2): sin botón ni lugar en «Todas». */
   missing?: boolean;
 };
 
 /** Encabezado con botones de hoja y el tablero con la hoja elegida (o todas). */
-function TabbedBoard({ area, eyebrow, title, soft, boardLabel, items }: { area: 'ventas' | 'operaciones'; eyebrow: string; title: string; soft?: string; boardLabel: string; items: TabbedItem[] }) {
+function TabbedBoard({ area, eyebrow, title, soft, boardLabel, items: all }: { area: 'ventas' | 'operaciones'; eyebrow: string; title: string; soft?: string; boardLabel: string; items: TabbedItem[] }) {
+  const items = all.filter((i) => !i.missing);
   const { reset } = useZoom();
   const [choice, setChoice] = useSheetChoice(area, items.map((i) => i.key));
-  const shown = choice === ALL ? items.filter((i) => !i.missing) : items.filter((i) => i.key === choice).flatMap((i) => i.solo ?? [i]);
+  const shown = choice === ALL ? items : items.filter((i) => i.key === choice).flatMap((i) => i.solo ?? [i]);
   const change = (id: string) => {
     if (id === choice) return;
     reset();

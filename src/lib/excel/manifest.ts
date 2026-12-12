@@ -1,5 +1,5 @@
 /**
- * Manifiesto de las 21 hojas del reporte (las 4 de RH son opcionales). No fija rangos: describe cada hoja por su nombre
+ * Manifiesto de las 21 hojas del reporte (las 4 de RH y las 2 de Estabilidad son opcionales). No fija rangos: describe cada hoja por su nombre
  * (con variantes aceptadas) y por los encabezados que debe tener su tabla principal.
  */
 import type { Area, MetricId, SheetId, Zone } from './view';
@@ -18,7 +18,7 @@ export interface SheetSpec {
   anchors: string[];
   /** Las hojas TD no tienen tabla en celdas: su contenido son imágenes. */
   content: 'table' | 'images';
-  /** Hoja que puede no venir (RH se agregó en Noviembre): si falta, el archivo se acepta igual. */
+  /** Hoja que puede no venir (RH se agregó en Noviembre; Estabilidad se quitó en Noviembre_2): si falta, el archivo se acepta igual. */
   optional?: boolean;
 }
 
@@ -38,8 +38,8 @@ export const SHEETS: SheetSpec[] = [
   spec({ id: 'tdCentro', displayName: 'TD Centro', area: 'operaciones', zone: 'centro', metric: 'td', anchors: [], content: 'images', aliases: zoned('TD', 'Centro') }),
   spec({ id: 'validadorNorte', displayName: 'Validador Norte', area: 'operaciones', zone: 'norte', metric: 'validador', anchors: ['cedis', 'partidas canceladas', 'resultado'], content: 'table', aliases: zoned('Validador', 'Norte') }),
   spec({ id: 'validadorCentro', displayName: 'Validador Centro', area: 'operaciones', zone: 'centro', metric: 'validador', anchors: ['cedis', 'partidas canceladas', 'resultado'], content: 'table', aliases: zoned('Validador', 'Centro') }),
-  spec({ id: 'estabilidadNorte', displayName: 'Estabilidad Norte', area: 'operaciones', zone: 'norte', metric: 'estabilidad', anchors: ['indicador', 'meta'], content: 'table', aliases: zoned('Estabilidad', 'Norte') }),
-  spec({ id: 'estabilidadCentro', displayName: 'Estabilidad Centro', area: 'operaciones', zone: 'centro', metric: 'estabilidad', anchors: ['indicador', 'meta'], content: 'table', aliases: zoned('Estabilidad', 'Centro') }),
+  spec({ id: 'estabilidadNorte', displayName: 'Estabilidad Norte', area: 'operaciones', zone: 'norte', metric: 'estabilidad', anchors: ['indicador', 'meta'], content: 'table', optional: true, aliases: zoned('Estabilidad', 'Norte') }),
+  spec({ id: 'estabilidadCentro', displayName: 'Estabilidad Centro', area: 'operaciones', zone: 'centro', metric: 'estabilidad', anchors: ['indicador', 'meta'], content: 'table', optional: true, aliases: zoned('Estabilidad', 'Centro') }),
 
   spec({ id: 'cubrimientoNorte', displayName: 'Cubrimiento Cuotas Norte', area: 'ventas', zone: 'norte', metric: 'cubrimiento', anchors: ['cedis', 'venta pesos', 'cuota', 'cubrimiento cuota'], content: 'table', aliases: [...zoned('Cubrimientos Cuotas', 'Norte'), ...zoned('Cubrimiento de Cuotas', 'Norte'), ...zoned('Cubrimientos de Cuotas', 'Norte'), 'Cubrimiento Cuotas Zona Norte'] }),
   spec({ id: 'cubrimientoCentro', displayName: 'Cubrimiento Cuotas Centro', area: 'ventas', zone: 'centro', metric: 'cubrimiento', anchors: ['cedis', 'venta pesos', 'cuota', 'cubrimiento cuota'], content: 'table', aliases: [...zoned('Cubrimientos Cuotas', 'Centro'), ...zoned('Cubrimiento de Cuotas', 'Centro'), ...zoned('Cubrimientos de Cuotas', 'Centro'), 'Cubrimiento Cuotas Zona Centro'] }),

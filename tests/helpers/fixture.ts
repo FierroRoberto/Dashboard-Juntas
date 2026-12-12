@@ -39,3 +39,12 @@ export function rhBuffer(): ArrayBuffer {
   const b = readFileSync(RH_PATH);
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 }
+
+/** Noviembre_2: sin las hojas de Estabilidad (Norte y Centro). */
+export const NOV2_PATH = fileURLToPath(new URL('../fixtures/Indicadores_Regionales_Noviembre_2.xlsx', import.meta.url));
+export const HAS_NOV2 = existsSync(NOV2_PATH);
+
+export function nov2Buffer(): ArrayBuffer {
+  const b = readFileSync(NOV2_PATH);
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+}
